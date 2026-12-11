@@ -1,23 +1,28 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowUpRight,
+  BarChart3,
+  Briefcase,
   Check,
+  ChevronDown,
+  ChevronUp,
   FileSpreadsheet,
   Globe,
   Landmark,
-  Layers,
   Moon,
+  PiggyBank,
   Printer,
   RotateCcw,
+  Scale,
   Share2,
   ShieldCheck,
-  Sparkles,
+  SlidersHorizontal,
   Sun,
   TrendingUp,
 } from 'lucide-react'
 import { ActionBlueprintBox } from './components/ActionBlueprintBox.tsx'
 import { AnimatedCurrency } from './components/AnimatedCurrency.tsx'
-import { NextStepsChecklist, TopBeginnerSteps } from './components/BeginnerGuide.tsx'
+import { NextStepsChecklist } from './components/BeginnerGuide.tsx'
 import { BrokerCta } from './components/BrokerCta.tsx'
 import { CassOptimizerBox } from './components/CassOptimizerBox.tsx'
 import { DistVsAccTaxBox } from './components/DistVsAccTaxBox.tsx'
@@ -29,7 +34,6 @@ import { ModelPortfoliosAndFaq } from './components/ModelPortfoliosAndFaq.tsx'
 import { MonteCarloBox } from './components/MonteCarloBox.tsx'
 import { PassiveIncomeBox } from './components/PassiveIncomeBox.tsx'
 import { PortfolioMixerBox } from './components/PortfolioMixerBox.tsx'
-import { QuickNavBar } from './components/QuickNavBar.tsx'
 import { ReverseGoalBox } from './components/ReverseGoalBox.tsx'
 import { RomaniaTaxBattleBox } from './components/RomaniaTaxBattleBox.tsx'
 import {
@@ -38,6 +42,10 @@ import {
 } from './components/SavedScenariosBox.tsx'
 import { ScenarioCompareBox } from './components/ScenarioCompareBox.tsx'
 import { SmartExitCassBox } from './components/SmartExitCassBox.tsx'
+import {
+  SmartInsightsBanner,
+  type WorkspaceTab,
+} from './components/SmartInsightsBanner.tsx'
 import { SnowballAndFireBox } from './components/SnowballAndFireBox.tsx'
 import { StepUpPanel } from './components/StepUpPanel.tsx'
 import { StressTestPanel } from './components/StressTestPanel.tsx'
@@ -55,7 +63,6 @@ import { type CrashConfig } from './utils/stressTestEngine.ts'
 const STORAGE_KEY = 'etf_simulator_inputs_v1'
 const THEME_KEY = 'etf_simulator_theme_v1'
 const LANG_KEY = 'etf_simulator_lang_v1'
-const MODE_KEY = 'etf_simulator_advanced_v1'
 
 const DEFAULT_INPUTS: SimulatorInputs = {
   initialAmount: 1_000,
@@ -96,14 +103,6 @@ function loadInitialTheme(): boolean {
     // Ignoră erorile de stocare
   }
   return false
-}
-
-function loadInitialAdvanced(): boolean {
-  try {
-    return localStorage.getItem(MODE_KEY) === '1'
-  } catch {
-    return false
-  }
 }
 
 function loadInitialInputs(): SimulatorInputs {
@@ -166,7 +165,8 @@ export default function App() {
   const [stepUpRate, setStepUpRate] = useState<number>(loadInitialStepUp)
   const [isDark, setIsDark] = useState<boolean>(loadInitialTheme)
   const [lang, setLang] = useState<Language>(loadInitialLang)
-  const [isAdvanced, setIsAdvanced] = useState<boolean>(loadInitialAdvanced)
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('overview')
+  const [showExtraControls, setShowExtraControls] = useState<boolean>(false)
   const [copied, setCopied] = useState(false)
 
   const t = translations[lang]
@@ -191,14 +191,6 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(MODE_KEY, isAdvanced ? '1' : '0')
-    } catch {
-      // Ignoră erorile de stocare
-    }
-  }, [isAdvanced])
-
-  useEffect(() => {
-    try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(inputs))
     } catch {
       // Ignoră erorile de stocare
@@ -218,10 +210,15 @@ export default function App() {
     setInputs(next)
   }
 
+  const handlePatchInputs = (patch: Partial<SimulatorInputs>) => {
+    setInputs((prev) => ({ ...prev, ...patch }))
+  }
+
   const handleLoadSavedScenario = (item: SavedScenarioItem) => {
     setInputs(item.inputs)
     setStepUpRate(item.stepUpRate)
     setCrash(item.crash)
+    setActiveTab('overview')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -264,6 +261,29 @@ export default function App() {
     { label: t.presetSafe, annualReturnRate: 0.05 },
   ]
 
+  const tabs: Array<{ id: WorkspaceTab; label: string; icon: typeof BarChart3 }> = [
+    {
+      id: 'overview',
+      label: lang === 'ro' ? '1. Simulare & Grafic' : '1. Projection & Chart',
+      icon: BarChart3,
+    },
+    {
+      id: 'tax',
+      label: lang === 'ro' ? '2. Fiscalitate & Strategii RO' : '2. RO Taxes & Alternatives',
+      icon: Scale,
+    },
+    {
+      id: 'fire',
+      label: lang === 'ro' ? '3. Pensie & Obiective FIRE' : '3. Retirement & FIRE Goals',
+      icon: PiggyBank,
+    },
+    {
+      id: 'portfolio',
+      label: lang === 'ro' ? '4. Portofoliu & Scenarii' : '4. Portfolio & Scenarios',
+      icon: Briefcase,
+    },
+  ]
+
   const handleCopyShareLink = async () => {
     const url = new URL(window.location.origin + window.location.pathname)
     url.searchParams.set('init', String(inputs.initialAmount))
@@ -300,24 +320,25 @@ export default function App() {
   }
 
   return (
-    <div className="mx-auto min-h-svh max-w-6xl px-4 py-7 sm:px-6 lg:py-10">
-      <header className="mb-7 flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+    <div className="mx-auto min-h-svh max-w-6xl px-4 py-6 sm:px-6 lg:py-9">
+      {/* Header Aerisit */}
+      <header className="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div className="flex items-start gap-3.5 sm:items-center">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-600 via-emerald-800 to-slate-900 text-white shadow-lg shadow-emerald-900/20 ring-1 ring-emerald-400/30">
-            <TrendingUp className="h-6 w-6 text-emerald-200" />
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-600 via-emerald-800 to-slate-900 text-white shadow-md shadow-emerald-900/20 ring-1 ring-emerald-400/30">
+            <TrendingUp className="h-5 w-5 text-emerald-200" />
           </div>
 
-          <div className="max-w-2xl">
+          <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50/80 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                 {t.badge}
               </span>
             </div>
-            <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+            <h1 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
               {t.title}
             </h1>
-            <p className="mt-1 text-sm leading-6 text-slate-600">{t.subtitle}</p>
+            <p className="mt-0.5 text-xs text-slate-600 sm:text-sm">{t.subtitle}</p>
           </div>
         </div>
 
@@ -348,15 +369,9 @@ export default function App() {
               title={isDark ? t.dayMode : t.nightMode}
             >
               {isDark ? (
-                <>
-                  <Sun className="h-3.5 w-3.5 text-amber-400" />
-                  <span className="hidden sm:inline">{t.dayMode}</span>
-                </>
+                <Sun className="h-3.5 w-3.5 text-amber-400" />
               ) : (
-                <>
-                  <Moon className="h-3.5 w-3.5 text-slate-700" />
-                  <span className="hidden sm:inline">{t.nightMode}</span>
-                </>
+                <Moon className="h-3.5 w-3.5 text-slate-700" />
               )}
             </button>
 
@@ -367,7 +382,6 @@ export default function App() {
               title={t.reset}
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">{t.reset}</span>
             </button>
           </div>
 
@@ -411,16 +425,45 @@ export default function App() {
         </div>
       </header>
 
-      <TopBeginnerSteps lang={lang} />
+      {/* Diagnostic Inteligent în Timp Real */}
+      <SmartInsightsBanner
+        inputs={inputs}
+        summary={summary}
+        yearly={projection.yearly}
+        lang={lang}
+        onUpdateInputs={handlePatchInputs}
+        onSwitchTab={setActiveTab}
+      />
 
-      <QuickNavBar lang={lang} />
+      {/* Bară de Navigare pe 4 Tab-uri Focuse (Elimină aglomerația) */}
+      <div className="sticky top-3 z-30 mb-6 flex flex-col justify-between gap-2.5 rounded-2xl border border-slate-200/90 bg-white/90 p-2 shadow-lg shadow-slate-900/5 backdrop-blur-md lg:flex-row lg:items-center print:hidden">
+        <div className="flex items-center gap-1 overflow-x-auto">
+          {tabs.map((tab) => {
+            const Icon = tab.icon
+            const isActive = activeTab === tab.id
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
+                  isActive
+                    ? 'bg-emerald-800 text-white shadow-sm shadow-emerald-900/20 dark:bg-emerald-600'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {tab.label}
+              </button>
+            )
+          })}
+        </div>
 
-      <div
-        id="sec-calculator"
-        className="mb-5 flex scroll-mt-20 flex-col justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white p-3.5 sm:flex-row sm:items-center print:hidden"
-      >
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-xs font-semibold text-slate-500">{t.quickScenarios}</span>
+        {/* Scenarii rapide de randament */}
+        <div className="flex items-center gap-1 overflow-x-auto border-t border-slate-100 pt-2 lg:border-t-0 lg:pt-0">
+          <span className="mr-1 shrink-0 text-[11px] font-semibold text-slate-400">
+            {lang === 'ro' ? 'Randament:' : 'Return:'}
+          </span>
           {presets.map((preset) => {
             const isActive = Math.abs(inputs.annualReturnRate - preset.annualReturnRate) < 0.001
             return (
@@ -430,10 +473,10 @@ export default function App() {
                 onClick={() =>
                   setInputs((prev) => ({ ...prev, annualReturnRate: preset.annualReturnRate }))
                 }
-                className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
                   isActive
-                    ? 'bg-emerald-800 text-white shadow-2xs dark:bg-emerald-600'
-                    : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                    ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/80 dark:text-emerald-300'
+                    : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
                 }`}
               >
                 {preset.label}
@@ -441,313 +484,307 @@ export default function App() {
             )
           })}
         </div>
-
-        <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
-          <button
-            type="button"
-            onClick={() => setIsAdvanced(false)}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-              !isAdvanced
-                ? 'bg-white text-emerald-800 shadow-2xs dark:text-emerald-300'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            {t.simpleMode}
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsAdvanced(true)}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-              isAdvanced
-                ? 'bg-white text-slate-900 shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Layers className="h-3.5 w-3.5" />
-            {t.advancedMode}
-          </button>
-        </div>
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[22.5rem_minmax(0,1fr)]">
+      {/* Layout Principal: Panou Parametri Fix în Stânga + Conținutul Tab-ului Activ în Dreapta */}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
+        {/* Coloana Stângă: Parametrii Tăi */}
         <div className="print:hidden">
           <InputPanel inputs={inputs} lang={lang} onChange={handleInputsChange} />
 
-          {isAdvanced && (
-            <div className="animate-fade-in">
-              <StepUpPanel
-                stepUpRate={stepUpRate}
-                monthlyContribution={inputs.monthlyContribution}
-                years={inputs.years}
-                currency={inputs.currency}
-                fixedNetValue={fixedNoCrashProjection.summary.netNominalValue}
-                currentNetValue={noCrashProjection.summary.netNominalValue}
-                onChange={setStepUpRate}
-              />
-              <StressTestPanel
-                crash={crash}
-                maxYears={inputs.years}
-                currency={inputs.currency}
-                normalNetValue={noCrashProjection.summary.netNominalValue}
-                stressedNetValue={summary.netNominalValue}
-                onChange={setCrash}
-              />
-            </div>
-          )}
-        </div>
-
-        <section className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-7">
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-400 to-sky-500" />
-
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              {t.finalValueTitle}
-            </h2>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {capitalMultiplier > 1.05 && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300">
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                  {capitalMultiplier.toFixed(1)}x{' '}
-                  {lang === 'ro' ? 'banii depuși' : 'your deposits'}
-                </span>
-              )}
-              {stepUpRate > 0 && (
-                <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-semibold text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
-                  {t.badgeStepUp.replace('{rate}', String(Math.round(stepUpRate * 100)))}
-                </span>
-              )}
-              {crash.enabled && (
-                <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
-                  {t.badgeCrash
-                    .replace('{drop}', String(Math.round(crash.crashDrop * 100)))
-                    .replace('{year}', String(Math.min(inputs.years, crash.crashYear)))}
-                </span>
-              )}
-            </div>
-          </div>
-
-          <p
-            className="font-display mt-2 bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-900 bg-clip-text text-4xl font-extrabold tracking-tight text-transparent tabular-nums sm:text-5xl dark:from-white dark:via-slate-100 dark:to-emerald-300"
-            aria-live="polite"
-          >
-            <AnimatedCurrency value={summary.netNominalValue} currency={inputs.currency} />
-          </p>
-
-          <p className="mt-1.5 text-sm text-slate-600">
-            {t.afterTaxSubtitle
-              .replace('{tax}', `${Math.round(summary.taxRate * 100)}%`)
-              .replace('{years}', String(inputs.years))
-              .replace('{unit}', inputs.years === 1 ? t.yearUnit : t.yearsUnit)}{' '}
-            {t.todayPurchasingPower}{' '}
-            <strong className="font-semibold text-slate-900 tabular-nums">
-              <AnimatedCurrency value={summary.netRealValue} currency={inputs.currency} />
-            </strong>
-            .
-          </p>
-
-          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-slate-700 tabular-nums">
-              <span className="text-slate-500">
-                {lang === 'ro' ? 'Câștig mediu:' : 'Avg. gain:'}
+          {/* Acordeon Curat pentru Step-Up & Stress Test */}
+          <div className="mt-4 rounded-2xl border border-slate-200/90 bg-white p-3.5">
+            <button
+              type="button"
+              onClick={() => setShowExtraControls((prev) => !prev)}
+              className="flex w-full items-center justify-between text-left text-xs font-bold text-slate-800"
+            >
+              <span className="flex items-center gap-2">
+                <SlidersHorizontal className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
+                {lang === 'ro'
+                  ? 'Creștere anuală contribuție & Simulare criză'
+                  : 'Annual Contribution Step-Up & Crash Test'}
               </span>
-              <strong className="font-semibold text-emerald-700 dark:text-emerald-400">
-                +{formatCurrency(avgMonthlyNetGain, inputs.currency)}/
-                {lang === 'ro' ? 'lună' : 'mo'}
-              </strong>
-            </span>
+              {showExtraControls ? (
+                <ChevronUp className="h-4 w-4 text-slate-400" />
+              ) : (
+                <ChevronDown className="h-4 w-4 text-slate-400" />
+              )}
+            </button>
 
-            {taxSavedVsForeign > 1 && (
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200/70 bg-emerald-50/60 px-2.5 py-1 text-emerald-900 tabular-nums dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300">
-                <span>
-                  {lang === 'ro' ? 'Economie impozit broker RO:' : 'RO broker tax saved:'}
-                </span>
-                <strong className="font-bold">
-                  +{formatCurrency(taxSavedVsForeign, inputs.currency)}
-                </strong>
-              </span>
+            {(showExtraControls || stepUpRate > 0 || crash.enabled) && (
+              <div className="animate-fade-in mt-2">
+                <StepUpPanel
+                  stepUpRate={stepUpRate}
+                  monthlyContribution={inputs.monthlyContribution}
+                  years={inputs.years}
+                  currency={inputs.currency}
+                  fixedNetValue={fixedNoCrashProjection.summary.netNominalValue}
+                  currentNetValue={noCrashProjection.summary.netNominalValue}
+                  onChange={setStepUpRate}
+                />
+                <StressTestPanel
+                  crash={crash}
+                  maxYears={inputs.years}
+                  currency={inputs.currency}
+                  normalNetValue={noCrashProjection.summary.netNominalValue}
+                  stressedNetValue={summary.netNominalValue}
+                  onChange={setCrash}
+                />
+              </div>
             )}
           </div>
+        </div>
 
-          <div className="mt-5">
-            <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100 p-0.5">
-              <div
-                className="rounded-l-full bg-slate-500 transition-all duration-300"
-                style={{ width: `${depositedPct}%` }}
-                title={`${t.statDeposited}: ${Math.round(depositedPct)}%`}
-              />
-              <div
-                className="bg-gradient-to-r from-emerald-600 to-teal-500 transition-all duration-300"
-                style={{ width: `${netProfitPct}%` }}
-                title={`${t.statProfitNet}: ${Math.round(netProfitPct)}%`}
-              />
-              {taxPct > 0.2 && (
-                <div
-                  className="rounded-r-full bg-amber-400 transition-all duration-300"
-                  style={{ width: `${taxPct}%` }}
-                  title={`Impozit: ${Math.round(taxPct)}%`}
+        {/* Coloana Dreaptă: Conținutul Tab-ului Activ */}
+        <div className="min-w-0">
+          {/* TAB 1: SIMULARE & GRAFIC */}
+          {activeTab === 'overview' && (
+            <div className="animate-fade-in space-y-6">
+              <section className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-7">
+                <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-400 to-sky-500" />
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    {t.finalValueTitle}
+                  </h2>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {capitalMultiplier > 1.05 && (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300">
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                        {capitalMultiplier.toFixed(1)}x{' '}
+                        {lang === 'ro' ? 'banii depuși' : 'your deposits'}
+                      </span>
+                    )}
+                    {stepUpRate > 0 && (
+                      <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-semibold text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
+                        {t.badgeStepUp.replace('{rate}', String(Math.round(stepUpRate * 100)))}
+                      </span>
+                    )}
+                    {crash.enabled && (
+                      <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
+                        {t.badgeCrash
+                          .replace('{drop}', String(Math.round(crash.crashDrop * 100)))
+                          .replace('{year}', String(Math.min(inputs.years, crash.crashYear)))}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <p
+                  className="font-display mt-2 bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-900 bg-clip-text text-4xl font-extrabold tracking-tight text-transparent tabular-nums sm:text-5xl dark:from-white dark:via-slate-100 dark:to-emerald-300"
+                  aria-live="polite"
+                >
+                  <AnimatedCurrency value={summary.netNominalValue} currency={inputs.currency} />
+                </p>
+
+                <p className="mt-1.5 text-sm text-slate-600">
+                  {t.afterTaxSubtitle
+                    .replace('{tax}', `${Math.round(summary.taxRate * 100)}%`)
+                    .replace('{years}', String(inputs.years))
+                    .replace('{unit}', inputs.years === 1 ? t.yearUnit : t.yearsUnit)}{' '}
+                  {t.todayPurchasingPower}{' '}
+                  <strong className="font-semibold text-slate-900 tabular-nums">
+                    <AnimatedCurrency value={summary.netRealValue} currency={inputs.currency} />
+                  </strong>
+                  .
+                </p>
+
+                <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-slate-700 tabular-nums">
+                    <span className="text-slate-500">
+                      {lang === 'ro' ? 'Câștig mediu:' : 'Avg. gain:'}
+                    </span>
+                    <strong className="font-semibold text-emerald-700 dark:text-emerald-400">
+                      +{formatCurrency(avgMonthlyNetGain, inputs.currency)}/
+                      {lang === 'ro' ? 'lună' : 'mo'}
+                    </strong>
+                  </span>
+
+                  {taxSavedVsForeign > 1 && (
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200/70 bg-emerald-50/60 px-2.5 py-1 text-emerald-900 tabular-nums dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300">
+                      <span>
+                        {lang === 'ro' ? 'Economie impozit broker RO:' : 'RO broker tax saved:'}
+                      </span>
+                      <strong className="font-bold">
+                        +{formatCurrency(taxSavedVsForeign, inputs.currency)}
+                      </strong>
+                    </span>
+                  )}
+                </div>
+
+                {/* Bară compoziție */}
+                <div className="mt-5">
+                  <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100 p-0.5">
+                    <div
+                      className="rounded-l-full bg-slate-500 transition-all duration-300"
+                      style={{ width: `${depositedPct}%` }}
+                    />
+                    <div
+                      className="bg-gradient-to-r from-emerald-600 to-teal-500 transition-all duration-300"
+                      style={{ width: `${netProfitPct}%` }}
+                    />
+                    {taxPct > 0.2 && (
+                      <div
+                        className="rounded-r-full bg-amber-400 transition-all duration-300"
+                        style={{ width: `${taxPct}%` }}
+                      />
+                    )}
+                  </div>
+                  <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-full bg-slate-500" />
+                      {lang === 'ro' ? 'Capital propriu' : 'Your capital'}:{' '}
+                      <strong className="text-slate-700">{Math.round(depositedPct)}%</strong>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                      {lang === 'ro' ? 'Profit net' : 'Net profit'}:{' '}
+                      <strong className="text-emerald-700 dark:text-emerald-400">
+                        {Math.round(netProfitPct)}%
+                      </strong>
+                    </span>
+                    {taxPct > 0.2 && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="h-2 w-2 rounded-full bg-amber-400" />
+                        {lang === 'ro' ? 'Impozit' : 'Tax'}:{' '}
+                        <strong className="text-slate-700">{taxPct.toFixed(1)}%</strong>
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <EndpointStat
+                    label={t.statDeposited}
+                    note={t.statDepositedNote}
+                    value={summary.totalContributions}
+                    currency={inputs.currency}
+                  />
+                  <EndpointStat
+                    label={t.statProfitNet}
+                    note={t.statProfitNetNote}
+                    value={netProfitOnly}
+                    currency={inputs.currency}
+                    highlight
+                  />
+                  <EndpointStat
+                    label={t.statGross}
+                    note={t.statGrossNote}
+                    value={summary.finalNominalValue}
+                    currency={inputs.currency}
+                  />
+                </dl>
+
+                <MilestonesBar
+                  yearly={projection.yearly}
+                  currency={inputs.currency}
+                  lang={lang}
                 />
-              )}
-            </div>
-            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-slate-500" />
-                {lang === 'ro' ? 'Capital propriu' : 'Your capital'}:{' '}
-                <strong className="text-slate-700">{Math.round(depositedPct)}%</strong>
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                {lang === 'ro' ? 'Profit net' : 'Net profit'}:{' '}
-                <strong className="text-emerald-700 dark:text-emerald-400">
-                  {Math.round(netProfitPct)}%
-                </strong>
-              </span>
-              {taxPct > 0.2 && (
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-amber-400" />
-                  {lang === 'ro' ? 'Impozit' : 'Tax'}:{' '}
-                  <strong className="text-slate-700">{taxPct.toFixed(1)}%</strong>
-                </span>
-              )}
-            </div>
-          </div>
 
-          <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <EndpointStat
-              label={t.statDeposited}
-              note={t.statDepositedNote}
-              value={summary.totalContributions}
-              currency={inputs.currency}
-            />
-            <EndpointStat
-              label={t.statProfitNet}
-              note={t.statProfitNetNote}
-              value={netProfitOnly}
-              currency={inputs.currency}
-              highlight
-            />
-            <EndpointStat
-              label={t.statGross}
-              note={t.statGrossNote}
-              value={summary.finalNominalValue}
-              currency={inputs.currency}
-            />
-          </dl>
+                <div className="mt-6">
+                  <GrowthChart
+                    yearly={projection.yearly}
+                    currency={inputs.currency}
+                    lang={lang}
+                  />
+                </div>
 
-          <MilestonesBar
-            yearly={projection.yearly}
-            currency={inputs.currency}
-            lang={lang}
-          />
+                <TaxSummary summary={summary} lang={lang} />
+                <YearlyTable yearly={projection.yearly} currency={inputs.currency} lang={lang} />
+              </section>
 
-          <div className="mt-6">
-            <GrowthChart
-              yearly={projection.yearly}
-              currency={inputs.currency}
-              lang={lang}
-            />
-          </div>
-
-          <TaxSummary summary={summary} lang={lang} />
-          <DistVsAccTaxBox inputs={inputs} summary={summary} lang={lang} />
-          <PassiveIncomeBox inputs={inputs} summary={summary} lang={lang} />
-
-          {isAdvanced && (
-            <div className="animate-fade-in">
-              <CassOptimizerBox summary={summary} />
-              <TerAndCashComparisonBox inputs={inputs} summary={summary} />
+              <ActionBlueprintBox inputs={inputs} summary={summary} lang={lang} />
             </div>
           )}
 
-          <YearlyTable yearly={projection.yearly} currency={inputs.currency} lang={lang} />
-
-          {!isAdvanced && (
-            <div className="mt-5 rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-600 print:hidden">
-              {t.simpleModeHint}
+          {/* TAB 2: FISCALITATE & STRATEGII RO */}
+          {activeTab === 'tax' && (
+            <div className="animate-fade-in space-y-6 [&>section:first-child]:mt-0">
+              <RomaniaTaxBattleBox inputs={inputs} summary={summary} lang={lang} />
+              <SmartExitCassBox inputs={inputs} summary={summary} lang={lang} />
+              <div className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6">
+                <DistVsAccTaxBox inputs={inputs} summary={summary} lang={lang} />
+                <CassOptimizerBox summary={summary} />
+                <TerAndCashComparisonBox inputs={inputs} summary={summary} />
+              </div>
             </div>
           )}
-        </section>
-      </div>
 
-      {/* Noile Module Strategice v3.0 */}
-      <RomaniaTaxBattleBox inputs={inputs} summary={summary} lang={lang} />
+          {/* TAB 3: PENSIE & OBIECTIVE FIRE */}
+          {activeTab === 'fire' && (
+            <div className="animate-fade-in space-y-6 [&>section:first-child]:mt-0">
+              <WithdrawalPhaseBox
+                startingCapital={summary.netNominalValue}
+                accumulationYears={inputs.years}
+                inflationRate={inputs.inflationRate}
+                currency={inputs.currency}
+                lang={lang}
+              />
+              <div className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6">
+                <PassiveIncomeBox inputs={inputs} summary={summary} lang={lang} />
+              </div>
+              <SnowballAndFireBox
+                yearly={projection.yearly}
+                netNominalValue={summary.netNominalValue}
+                currency={inputs.currency}
+                lang={lang}
+              />
+              <ReverseGoalBox
+                inputs={inputs}
+                lang={lang}
+                onApplyMonthlyContribution={(monthlyAmount) => {
+                  setInputs((prev) => ({ ...prev, monthlyContribution: monthlyAmount }))
+                  setActiveTab('overview')
+                }}
+              />
+              <GoalAndDelayBox inputs={inputs} currentNetValue={summary.netNominalValue} />
+            </div>
+          )}
 
-      <SmartExitCassBox inputs={inputs} summary={summary} lang={lang} />
-
-      <SavedScenariosBox
-        inputs={inputs}
-        summary={summary}
-        stepUpRate={stepUpRate}
-        crash={crash}
-        lang={lang}
-        onLoadScenario={handleLoadSavedScenario}
-      />
-
-      <WithdrawalPhaseBox
-        startingCapital={summary.netNominalValue}
-        accumulationYears={inputs.years}
-        inflationRate={inputs.inflationRate}
-        currency={inputs.currency}
-        lang={lang}
-      />
-
-      <div id="sec-goals" className="scroll-mt-20">
-        <SnowballAndFireBox
-          yearly={projection.yearly}
-          netNominalValue={summary.netNominalValue}
-          currency={inputs.currency}
-          lang={lang}
-        />
-
-        <ReverseGoalBox
-          inputs={inputs}
-          lang={lang}
-          onApplyMonthlyContribution={(monthlyAmount) =>
-            setInputs((prev) => ({ ...prev, monthlyContribution: monthlyAmount }))
-          }
-        />
-      </div>
-
-      <div id="sec-mixer" className="scroll-mt-20">
-        <PortfolioMixerBox
-          lang={lang}
-          onApplyReturnRate={(rate) =>
-            setInputs((prev) => ({ ...prev, annualReturnRate: rate }))
-          }
-        />
-      </div>
-
-      {isAdvanced && (
-        <div className="animate-fade-in">
-          <ScenarioCompareBox
-            inputs={inputs}
-            summary={summary}
-            stepUpRate={stepUpRate}
-            crash={crash}
-          />
-          <MonteCarloBox inputs={inputs} />
-          <GoalAndDelayBox inputs={inputs} currentNetValue={summary.netNominalValue} />
-        </div>
-      )}
-
-      <ActionBlueprintBox inputs={inputs} summary={summary} lang={lang} />
-
-      <div id="sec-brokers" className="scroll-mt-20">
-        <NextStepsChecklist lang={lang} />
-
-        <ModelPortfoliosAndFaq
-          onApplyReturnRate={(rate) =>
-            setInputs((prev) => ({ ...prev, annualReturnRate: rate }))
-          }
-        />
-
-        <div className="print:hidden">
-          <BrokerCta lang={lang} />
+          {/* TAB 4: PORTOFOLIU & SCENARII */}
+          {activeTab === 'portfolio' && (
+            <div className="animate-fade-in space-y-6 [&>section:first-child]:mt-0">
+              <PortfolioMixerBox
+                lang={lang}
+                onApplyReturnRate={(rate) => {
+                  setInputs((prev) => ({ ...prev, annualReturnRate: rate }))
+                  setActiveTab('overview')
+                }}
+              />
+              <MonteCarloBox inputs={inputs} />
+              <ScenarioCompareBox
+                inputs={inputs}
+                summary={summary}
+                stepUpRate={stepUpRate}
+                crash={crash}
+              />
+              <SavedScenariosBox
+                inputs={inputs}
+                summary={summary}
+                stepUpRate={stepUpRate}
+                crash={crash}
+                lang={lang}
+                onLoadScenario={handleLoadSavedScenario}
+              />
+              <NextStepsChecklist lang={lang} />
+              <ModelPortfoliosAndFaq
+                onApplyReturnRate={(rate) => {
+                  setInputs((prev) => ({ ...prev, annualReturnRate: rate }))
+                  setActiveTab('overview')
+                }}
+              />
+              <div className="print:hidden">
+                <BrokerCta lang={lang} />
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
+      {/* Footer Executive Compact */}
       <footer className="mt-10 rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6">
-        <div className="grid grid-cols-1 gap-4 border-b border-slate-100 pb-5 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 border-b border-slate-100 pb-4 sm:grid-cols-3">
           <div className="flex items-start gap-2.5">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
             <div>
@@ -756,8 +793,8 @@ export default function App() {
               </p>
               <p className="mt-0.5 text-[11px] leading-4 text-slate-500">
                 {lang === 'ro'
-                  ? 'Nicio sumă introdusă nu este trimisă pe vreun server. Totul se calculează local pe dispozitivul tău.'
-                  : 'Zero financial data leaves your device. All calculations run locally in your browser.'}
+                  ? 'Nicio sumă nu pleacă pe servere externe. Calculele rulează exclusiv local.'
+                  : 'Zero financial data leaves your device. All calculations run locally.'}
               </p>
             </div>
           </div>
@@ -770,8 +807,8 @@ export default function App() {
               </p>
               <p className="mt-0.5 text-[11px] leading-4 text-slate-500">
                 {lang === 'ro'
-                  ? 'Include reținerea la sursă (1% / 3%) pentru brokeri înregistrați în RO vs. 10% extern și pragurile CASS.'
-                  : 'Models 1% / 3% withholding tax for Romanian-registered brokers vs. 10% foreign brokers and CASS thresholds.'}
+                  ? 'Modelare completă pentru impozit 1% / 3% la sursă vs. 10% extern și praguri CASS.'
+                  : 'Models 1% / 3% withholding for RO brokers vs. 10% foreign brokers and CASS thresholds.'}
               </p>
             </div>
           </div>
@@ -784,14 +821,14 @@ export default function App() {
               </p>
               <p className="mt-0.5 text-[11px] leading-4 text-slate-500">
                 {lang === 'ro'
-                  ? 'Calculează atât suma nominală brută, cât și puterea reală de cumpărare ajustată la inflație.'
-                  : 'Projects both nominal figures and inflation-adjusted purchasing power in today’s money.'}
+                  ? 'Afișează atât valoarea nominală, cât și puterea reală de cumpărare în banii de azi.'
+                  : 'Projects both nominal balances and inflation-adjusted purchasing power.'}
               </p>
             </div>
           </div>
         </div>
 
-        <p className="mt-4 text-xs leading-5 text-slate-500">{t.disclaimer}</p>
+        <p className="mt-3.5 text-xs leading-5 text-slate-500">{t.disclaimer}</p>
       </footer>
     </div>
   )
