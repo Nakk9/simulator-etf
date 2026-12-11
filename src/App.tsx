@@ -1,5 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Check, Globe, Layers, Moon, Printer, RotateCcw, Share2, Sparkles, Sun } from 'lucide-react'
+import {
+  Check,
+  FileSpreadsheet,
+  Globe,
+  Layers,
+  Moon,
+  Printer,
+  RotateCcw,
+  Share2,
+  Sparkles,
+  Sun,
+} from 'lucide-react'
 import { NextStepsChecklist, TopBeginnerSteps } from './components/BeginnerGuide.tsx'
 import { BrokerCta } from './components/BrokerCta.tsx'
 import { CassOptimizerBox } from './components/CassOptimizerBox.tsx'
@@ -7,12 +18,17 @@ import { DistVsAccTaxBox } from './components/DistVsAccTaxBox.tsx'
 import { GoalAndDelayBox } from './components/GoalAndDelayBox.tsx'
 import { GrowthChart } from './components/GrowthChart.tsx'
 import { InputPanel } from './components/InputPanel.tsx'
+import { MilestonesBar } from './components/MilestonesBar.tsx'
 import { ModelPortfoliosAndFaq } from './components/ModelPortfoliosAndFaq.tsx'
 import { MonteCarloBox } from './components/MonteCarloBox.tsx'
 import { PassiveIncomeBox } from './components/PassiveIncomeBox.tsx'
 import { PortfolioMixerBox } from './components/PortfolioMixerBox.tsx'
 import { QuickNavBar } from './components/QuickNavBar.tsx'
 import { ReverseGoalBox } from './components/ReverseGoalBox.tsx'
+import {
+  SavedScenariosBox,
+  type SavedScenarioItem,
+} from './components/SavedScenariosBox.tsx'
 import { ScenarioCompareBox } from './components/ScenarioCompareBox.tsx'
 import { SnowballAndFireBox } from './components/SnowballAndFireBox.tsx'
 import { StepUpPanel } from './components/StepUpPanel.tsx'
@@ -24,6 +40,7 @@ import { YearlyTable } from './components/YearlyTable.tsx'
 import { translations, type Language } from './i18n/translations.ts'
 import type { BrokerType, Currency, SimulatorInputs } from './types/simulator.ts'
 import { calculateEnhancedProjection } from './utils/enhancedProjection.ts'
+import { downloadProjectionCsv } from './utils/exportCsv.ts'
 import { formatCurrency } from './utils/formatCurrency.ts'
 import { type CrashConfig } from './utils/stressTestEngine.ts'
 
@@ -193,6 +210,13 @@ export default function App() {
     setInputs(next)
   }
 
+  const handleLoadSavedScenario = (item: SavedScenarioItem) => {
+    setInputs(item.inputs)
+    setStepUpRate(item.stepUpRate)
+    setCrash(item.crash)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   const fixedNoCrashProjection = useMemo(
     () => calculateEnhancedProjection(inputs, DEFAULT_CRASH, 0),
     [inputs],
@@ -309,6 +333,17 @@ export default function App() {
           >
             <RotateCcw className="h-3.5 w-3.5" />
             {t.reset}
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              downloadProjectionCsv(projection.yearly, summary, inputs.currency, lang)
+            }
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
+          >
+            <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
+            Excel / CSV
           </button>
 
           <button
@@ -486,6 +521,12 @@ export default function App() {
             />
           </dl>
 
+          <MilestonesBar
+            yearly={projection.yearly}
+            currency={inputs.currency}
+            lang={lang}
+          />
+
           <div className="mt-6">
             <GrowthChart
               yearly={projection.yearly}
@@ -514,6 +555,15 @@ export default function App() {
           )}
         </section>
       </div>
+
+      <SavedScenariosBox
+        inputs={inputs}
+        summary={summary}
+        stepUpRate={stepUpRate}
+        crash={crash}
+        lang={lang}
+        onLoadScenario={handleLoadSavedScenario}
+      />
 
       <WithdrawalPhaseBox
         startingCapital={summary.netNominalValue}
