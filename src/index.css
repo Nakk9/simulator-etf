@@ -10,46 +10,82 @@
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
+  ::selection {
+    background-color: rgba(16, 185, 129, 0.22);
+    color: #064e3b;
+  }
+
+  html.dark ::selection {
+    background-color: rgba(52, 211, 153, 0.28);
+    color: #ecfdf5;
+  }
+
   h1, h2, h3, .font-display {
     font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   }
 
   body {
-    background-color: #f6f8fb;
+    background-color: #f5f7fb;
     background-image:
-      radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16, 185, 129, 0.11), transparent 70%),
-      radial-gradient(ellipse 50% 35% at 85% 5%, rgba(14, 165, 233, 0.06), transparent 65%);
-    background-repeat: no-repeat;
+      radial-gradient(ellipse 80% 42% at 50% -8%, rgba(16, 185, 129, 0.13), transparent 70%),
+      radial-gradient(ellipse 45% 32% at 88% 4%, rgba(14, 165, 233, 0.07), transparent 65%),
+      radial-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 22px 22px;
+    background-repeat: no-repeat, no-repeat, repeat;
     color: #0f172a;
     @apply antialiased transition-colors duration-200;
   }
 
   html.dark body {
-    background-color: #070b12;
+    background-color: #060911;
     background-image:
-      radial-gradient(ellipse 85% 45% at 50% -10%, rgba(16, 185, 129, 0.14), transparent 70%),
-      radial-gradient(ellipse 45% 35% at 85% 5%, rgba(56, 189, 248, 0.06), transparent 65%);
+      radial-gradient(ellipse 85% 42% at 50% -8%, rgba(16, 185, 129, 0.16), transparent 70%),
+      radial-gradient(ellipse 45% 32% at 88% 4%, rgba(56, 189, 248, 0.07), transparent 65%),
+      radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 22px 22px;
+    background-repeat: no-repeat, no-repeat, repeat;
     color: #f1f5f9;
   }
 }
 
-/* Elevație și contur premium pentru cardurile principale */
+/* Elevație multi-strat și reflexie fină pe conturul cardurilor */
 .rounded-2xl.border.bg-white,
 section.rounded-2xl.border {
   box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.85) inset,
     0 1px 2px rgba(15, 23, 42, 0.04),
-    0 10px 28px -12px rgba(15, 23, 42, 0.08);
+    0 12px 32px -12px rgba(15, 23, 42, 0.09);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 html.dark .rounded-2xl.border.bg-white,
 html.dark section.rounded-2xl.border {
   box-shadow:
-    0 1px 0 0 rgba(255, 255, 255, 0.04) inset,
-    0 14px 34px -14px rgba(0, 0, 0, 0.65);
+    0 1px 0 0 rgba(255, 255, 255, 0.06) inset,
+    0 16px 38px -14px rgba(0, 0, 0, 0.72);
 }
 
-/* Slidere tactile cu inel luminos la atingere */
+/* Feedback tactil la apăsare pe butoane */
+button:not(:disabled):active {
+  transform: scale(0.985);
+}
+
+/* Focus rings curate și coerente pe toate câmpurile */
+input[type="number"],
+input[type="text"],
+select {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+input[type="number"]:focus,
+input[type="text"]:focus,
+select:focus {
+  outline: none;
+  border-color: #059669 !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+}
+
+/* Slidere tactile cu inel luminos */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
@@ -82,27 +118,27 @@ input[type="range"]::-webkit-slider-thumb {
   height: 19px;
   width: 19px;
   border-radius: 9999px;
-  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  background: linear-gradient(135deg, #10b981 0%, #047857 100%);
   border: 2.5px solid #ffffff;
   box-shadow:
     0 2px 6px rgba(15, 23, 42, 0.25),
-    0 0 0 1px rgba(4, 120, 87, 0.2);
+    0 0 0 1px rgba(4, 120, 87, 0.25);
   margin-top: -6.5px;
   transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
 }
 
 input[type="range"]::-webkit-slider-thumb:hover {
-  transform: scale(1.14);
+  transform: scale(1.15);
   box-shadow:
-    0 4px 12px rgba(5, 150, 105, 0.4),
-    0 0 0 4px rgba(16, 185, 129, 0.16);
+    0 4px 12px rgba(5, 150, 105, 0.42),
+    0 0 0 4px rgba(16, 185, 129, 0.18);
 }
 
 input[type="range"]::-webkit-slider-thumb:active {
-  transform: scale(1.2);
+  transform: scale(1.22);
   box-shadow:
-    0 4px 14px rgba(5, 150, 105, 0.5),
-    0 0 0 6px rgba(16, 185, 129, 0.22);
+    0 4px 16px rgba(5, 150, 105, 0.55),
+    0 0 0 6px rgba(16, 185, 129, 0.24);
 }
 
 html.dark input[type="range"]::-webkit-slider-thumb {
@@ -177,11 +213,11 @@ html.dark .border-slate-200,
 html.dark .border-slate-200\/80,
 html.dark .border-slate-200\/90,
 html.dark .border-slate-100 {
-  border-color: #1e293b !important;
+  border-color: #1f2b40 !important;
 }
 
 html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
-  border-color: #1e293b !important;
+  border-color: #1f2b40 !important;
 }
 
 html.dark .text-slate-900 {

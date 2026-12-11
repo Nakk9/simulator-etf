@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
+  ArrowUpRight,
   Check,
   FileSpreadsheet,
   Globe,
@@ -14,6 +15,7 @@ import {
   Sun,
   TrendingUp,
 } from 'lucide-react'
+import { AnimatedCurrency } from './components/AnimatedCurrency.tsx'
 import { NextStepsChecklist, TopBeginnerSteps } from './components/BeginnerGuide.tsx'
 import { BrokerCta } from './components/BrokerCta.tsx'
 import { CassOptimizerBox } from './components/CassOptimizerBox.tsx'
@@ -238,7 +240,6 @@ export default function App() {
   const { summary } = projection
   const netProfitOnly = Math.max(0, summary.nominalProfit - summary.taxAmount)
 
-  // Calcule pentru bara de compoziție și multiplicatorul de capital
   const grossTotal = Math.max(1, summary.finalNominalValue)
   const depositedPct = Math.min(100, (summary.totalContributions / grossTotal) * 100)
   const netProfitPct = Math.min(100 - depositedPct, (netProfitOnly / grossTotal) * 100)
@@ -247,6 +248,12 @@ export default function App() {
     summary.totalContributions > 0
       ? summary.netNominalValue / summary.totalContributions
       : 1
+
+  const avgMonthlyNetGain = netProfitOnly / Math.max(1, inputs.years * 12)
+  const taxSavedVsForeign =
+    inputs.brokerType === 'ro'
+      ? Math.max(0, summary.nominalProfit * (0.1 - summary.taxRate))
+      : 0
 
   const presets = [
     { label: t.presetSp500, annualReturnRate: 0.1 },
@@ -294,14 +301,14 @@ export default function App() {
       {/* Header Premium cu Emblemă Brand și Controale Grupate */}
       <header className="mb-7 flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
         <div className="flex items-start gap-3.5 sm:items-center">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-700 to-emerald-900 text-white shadow-md shadow-emerald-900/20 ring-1 ring-emerald-500/30">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-600 via-emerald-800 to-slate-900 text-white shadow-lg shadow-emerald-900/20 ring-1 ring-emerald-400/30">
             <TrendingUp className="h-6 w-6 text-emerald-200" />
           </div>
 
           <div className="max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50/80 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
                 {t.badge}
               </span>
             </div>
@@ -313,7 +320,6 @@ export default function App() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 print:hidden">
-          {/* Grup Preferințe: Limbă + Temă + Reset */}
           <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200/90 bg-white p-1 shadow-2xs">
             <div className="inline-flex items-center rounded-lg bg-slate-50 p-0.5">
               <Globe className="ml-1.5 mr-1 h-3.5 w-3.5 text-slate-400" />
@@ -363,7 +369,6 @@ export default function App() {
             </button>
           </div>
 
-          {/* Grup Export & Share */}
           <button
             type="button"
             onClick={() =>
@@ -493,7 +498,7 @@ export default function App() {
         {/* Card Principal Rezultat — Wealth Dashboard */}
         <section className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-7">
           {/* Linie decorativă superioară accent emerald */}
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-600 via-teal-500 to-sky-500" />
+          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-400 to-sky-500" />
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
@@ -501,7 +506,8 @@ export default function App() {
             </h2>
             <div className="flex flex-wrap items-center gap-1.5">
               {capitalMultiplier > 1.05 && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300">
+                  <ArrowUpRight className="h-3.5 w-3.5" />
                   {capitalMultiplier.toFixed(1)}x{' '}
                   {lang === 'ro' ? 'banii depuși' : 'your deposits'}
                 </span>
@@ -522,10 +528,10 @@ export default function App() {
           </div>
 
           <p
-            className="font-display mt-2 text-4xl font-extrabold tracking-tight text-slate-900 tabular-nums sm:text-5xl"
+            className="font-display mt-2 bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-900 bg-clip-text text-4xl font-extrabold tracking-tight text-transparent tabular-nums sm:text-5xl dark:from-white dark:via-slate-100 dark:to-emerald-300"
             aria-live="polite"
           >
-            {formatCurrency(summary.netNominalValue, inputs.currency)}
+            <AnimatedCurrency value={summary.netNominalValue} currency={inputs.currency} />
           </p>
 
           <p className="mt-1.5 text-sm text-slate-600">
@@ -534,28 +540,52 @@ export default function App() {
               .replace('{years}', String(inputs.years))
               .replace('{unit}', inputs.years === 1 ? t.yearUnit : t.yearsUnit)}{' '}
             {t.todayPurchasingPower}{' '}
-            <strong className="font-semibold text-slate-900">
-              {formatCurrency(summary.netRealValue, inputs.currency)}
+            <strong className="font-semibold text-slate-900 tabular-nums">
+              <AnimatedCurrency value={summary.netRealValue} currency={inputs.currency} />
             </strong>
             .
           </p>
 
+          {/* Indicatori sintetici de eficiență */}
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-slate-700 tabular-nums">
+              <span className="text-slate-500">
+                {lang === 'ro' ? 'Câștig mediu:' : 'Avg. gain:'}
+              </span>
+              <strong className="font-semibold text-emerald-700 dark:text-emerald-400">
+                +{formatCurrency(avgMonthlyNetGain, inputs.currency)}/
+                {lang === 'ro' ? 'lună' : 'mo'}
+              </strong>
+            </span>
+
+            {taxSavedVsForeign > 1 && (
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200/70 bg-emerald-50/60 px-2.5 py-1 text-emerald-900 tabular-nums dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300">
+                <span>
+                  {lang === 'ro' ? 'Economie impozit broker RO:' : 'RO broker tax saved:'}
+                </span>
+                <strong className="font-bold">
+                  +{formatCurrency(taxSavedVsForeign, inputs.currency)}
+                </strong>
+              </span>
+            )}
+          </div>
+
           {/* Bară vizuală de compoziție a capitalului */}
           <div className="mt-5">
-            <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+            <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100 p-0.5">
               <div
-                className="bg-slate-500 transition-all duration-300"
+                className="rounded-l-full bg-slate-500 transition-all duration-300"
                 style={{ width: `${depositedPct}%` }}
                 title={`${t.statDeposited}: ${Math.round(depositedPct)}%`}
               />
               <div
-                className="bg-emerald-600 transition-all duration-300"
+                className="bg-gradient-to-r from-emerald-600 to-teal-500 transition-all duration-300"
                 style={{ width: `${netProfitPct}%` }}
                 title={`${t.statProfitNet}: ${Math.round(netProfitPct)}%`}
               />
               {taxPct > 0.2 && (
                 <div
-                  className="bg-amber-400 transition-all duration-300"
+                  className="rounded-r-full bg-amber-400 transition-all duration-300"
                   style={{ width: `${taxPct}%` }}
                   title={`Impozit: ${Math.round(taxPct)}%`}
                 />
@@ -568,7 +598,7 @@ export default function App() {
                 <strong className="text-slate-700">{Math.round(depositedPct)}%</strong>
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-emerald-600" />
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
                 {lang === 'ro' ? 'Profit net' : 'Net profit'}:{' '}
                 <strong className="text-emerald-700 dark:text-emerald-400">
                   {Math.round(netProfitPct)}%
