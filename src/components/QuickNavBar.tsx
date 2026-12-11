@@ -10,11 +10,12 @@ export function QuickNavBar({ lang }: QuickNavBarProps) {
   const [activeId, setActiveId] = useState<string>('sec-calculator')
 
   const items = [
-    { id: 'sec-calculator', label: lang === 'ro' ? 'Calculator & Taxe' : 'Calculator & Taxes' },
-    { id: 'sec-withdrawal', label: lang === 'ro' ? 'Simulare Pensie' : 'Retirement Drawdown' },
+    { id: 'sec-calculator', label: lang === 'ro' ? 'Calculator' : 'Calculator' },
+    { id: 'sec-compare', label: lang === 'ro' ? 'ETF vs. Fidelis & CASS' : 'ETF vs. Bonds & CASS' },
+    { id: 'sec-withdrawal', label: lang === 'ro' ? 'Simulare Pensie' : 'Drawdown' },
     { id: 'sec-goals', label: lang === 'ro' ? 'Obiective & FIRE' : 'Goals & FIRE' },
     { id: 'sec-mixer', label: lang === 'ro' ? 'Mix Portofoliu' : 'Portfolio Mixer' },
-    { id: 'sec-brokers', label: lang === 'ro' ? 'Pași & Brokeri' : 'Steps & Brokers' },
+    { id: 'sec-brokers', label: lang === 'ro' ? 'Brokeri' : 'Brokers' },
   ]
 
   useEffect(() => {
@@ -58,7 +59,7 @@ export function QuickNavBar({ lang }: QuickNavBarProps) {
               key={item.id}
               type="button"
               onClick={() => scrollToSection(item.id)}
-              className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-medium transition-all ${
+              className={`shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-medium transition-all ${
                 isActive
                   ? 'bg-emerald-800 text-white shadow-sm shadow-emerald-900/20 dark:bg-emerald-600'
                   : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'

@@ -15,6 +15,7 @@ import {
   Sun,
   TrendingUp,
 } from 'lucide-react'
+import { ActionBlueprintBox } from './components/ActionBlueprintBox.tsx'
 import { AnimatedCurrency } from './components/AnimatedCurrency.tsx'
 import { NextStepsChecklist, TopBeginnerSteps } from './components/BeginnerGuide.tsx'
 import { BrokerCta } from './components/BrokerCta.tsx'
@@ -30,11 +31,13 @@ import { PassiveIncomeBox } from './components/PassiveIncomeBox.tsx'
 import { PortfolioMixerBox } from './components/PortfolioMixerBox.tsx'
 import { QuickNavBar } from './components/QuickNavBar.tsx'
 import { ReverseGoalBox } from './components/ReverseGoalBox.tsx'
+import { RomaniaTaxBattleBox } from './components/RomaniaTaxBattleBox.tsx'
 import {
   SavedScenariosBox,
   type SavedScenarioItem,
 } from './components/SavedScenariosBox.tsx'
 import { ScenarioCompareBox } from './components/ScenarioCompareBox.tsx'
+import { SmartExitCassBox } from './components/SmartExitCassBox.tsx'
 import { SnowballAndFireBox } from './components/SnowballAndFireBox.tsx'
 import { StepUpPanel } from './components/StepUpPanel.tsx'
 import { StressTestPanel } from './components/StressTestPanel.tsx'
@@ -298,7 +301,6 @@ export default function App() {
 
   return (
     <div className="mx-auto min-h-svh max-w-6xl px-4 py-7 sm:px-6 lg:py-10">
-      {/* Header Premium cu Emblemă Brand și Controale Grupate */}
       <header className="mb-7 flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
         <div className="flex items-start gap-3.5 sm:items-center">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-600 via-emerald-800 to-slate-900 text-white shadow-lg shadow-emerald-900/20 ring-1 ring-emerald-400/30">
@@ -495,9 +497,7 @@ export default function App() {
           )}
         </div>
 
-        {/* Card Principal Rezultat — Wealth Dashboard */}
         <section className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-7">
-          {/* Linie decorativă superioară accent emerald */}
           <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-400 to-sky-500" />
 
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -546,7 +546,6 @@ export default function App() {
             .
           </p>
 
-          {/* Indicatori sintetici de eficiență */}
           <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
             <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-slate-700 tabular-nums">
               <span className="text-slate-500">
@@ -570,7 +569,6 @@ export default function App() {
             )}
           </div>
 
-          {/* Bară vizuală de compoziție a capitalului */}
           <div className="mt-5">
             <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100 p-0.5">
               <div
@@ -671,6 +669,11 @@ export default function App() {
         </section>
       </div>
 
+      {/* Noile Module Strategice v3.0 */}
+      <RomaniaTaxBattleBox inputs={inputs} summary={summary} lang={lang} />
+
+      <SmartExitCassBox inputs={inputs} summary={summary} lang={lang} />
+
       <SavedScenariosBox
         inputs={inputs}
         summary={summary}
@@ -727,6 +730,8 @@ export default function App() {
         </div>
       )}
 
+      <ActionBlueprintBox inputs={inputs} summary={summary} lang={lang} />
+
       <div id="sec-brokers" className="scroll-mt-20">
         <NextStepsChecklist lang={lang} />
 
@@ -741,7 +746,6 @@ export default function App() {
         </div>
       </div>
 
-      {/* Footer Executive de Încredere */}
       <footer className="mt-10 rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6">
         <div className="grid grid-cols-1 gap-4 border-b border-slate-100 pb-5 sm:grid-cols-3">
           <div className="flex items-start gap-2.5">
