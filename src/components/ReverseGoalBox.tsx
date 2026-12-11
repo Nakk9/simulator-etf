@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Calculator } from 'lucide-react'
 import type { Language } from '../i18n/translations.ts'
-import type { SimulatorInputs } from '../types/simulator.ts'
+import type { Currency, SimulatorInputs } from '../types/simulator.ts'
 import { formatCurrency } from '../utils/formatCurrency.ts'
 
 interface ReverseGoalBoxProps {
@@ -17,6 +17,15 @@ export function ReverseGoalBox({
 }: ReverseGoalBoxProps) {
   const defaultTarget = inputs.currency === 'EUR' ? 100_000 : 500_000
   const [desiredNetTarget, setDesiredNetTarget] = useState<number>(defaultTarget)
+  const prevCurrencyRef = useRef<Currency>(inputs.currency)
+
+  useEffect(() => {
+    if (prevCurrencyRef.current !== inputs.currency) {
+      const factor = inputs.currency === 'RON' ? 5 : 0.2
+      setDesiredNetTarget((prev) => Math.max(1_000, Math.round(prev * factor)))
+      prevCurrencyRef.current = inputs.currency
+    }
+  }, [inputs.currency])
 
   const totalMonths = inputs.years * 12
   const monthlyRate = Math.pow(1 + inputs.annualReturnRate, 1 / 12) - 1
@@ -27,7 +36,6 @@ export function ReverseGoalBox({
         ? 0.01
         : 0.03
 
-  // Calcul exact al contribuției lunare necesare pentru a atinge suma netă dorită (după impozit)
   const growthFactor = Math.pow(1 + monthlyRate, totalMonths)
   const startContributionToNet =
     inputs.initialAmount * ((1 - taxRate) * growthFactor + taxRate)

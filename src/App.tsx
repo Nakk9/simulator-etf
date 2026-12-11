@@ -30,6 +30,7 @@ import { type CrashConfig } from './utils/stressTestEngine.ts'
 const STORAGE_KEY = 'etf_simulator_inputs_v1'
 const THEME_KEY = 'etf_simulator_theme_v1'
 const LANG_KEY = 'etf_simulator_lang_v1'
+const MODE_KEY = 'etf_simulator_advanced_v1'
 
 const DEFAULT_INPUTS: SimulatorInputs = {
   initialAmount: 1_000,
@@ -72,17 +73,33 @@ function loadInitialTheme(): boolean {
   return false
 }
 
+function loadInitialAdvanced(): boolean {
+  try {
+    return localStorage.getItem(MODE_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
 function loadInitialInputs(): SimulatorInputs {
   const params = new URLSearchParams(window.location.search)
   if (params.has('init') || params.has('monthly') || params.has('years')) {
+    const parseNum = (key: string, fallback: number) => {
+      const raw = params.get(key)
+      if (raw === null || raw.trim() === '') return fallback
+      const parsed = Number(raw)
+      return Number.isFinite(parsed) ? parsed : fallback
+    }
+
     const brokerParam = params.get('broker')
     const currencyParam = params.get('cur')
+
     return {
-      initialAmount: Number(params.get('init')) || DEFAULT_INPUTS.initialAmount,
-      monthlyContribution: Number(params.get('monthly')) || DEFAULT_INPUTS.monthlyContribution,
-      years: Math.min(40, Math.max(1, Number(params.get('years')) || DEFAULT_INPUTS.years)),
-      annualReturnRate: Number(params.get('ret')) || DEFAULT_INPUTS.annualReturnRate,
-      inflationRate: Number(params.get('inf')) ?? DEFAULT_INPUTS.inflationRate,
+      initialAmount: Math.max(0, parseNum('init', DEFAULT_INPUTS.initialAmount)),
+      monthlyContribution: Math.max(0, parseNum('monthly', DEFAULT_INPUTS.monthlyContribution)),
+      years: Math.min(40, Math.max(1, Math.round(parseNum('years', DEFAULT_INPUTS.years)))),
+      annualReturnRate: Math.min(0.5, Math.max(0, parseNum('ret', DEFAULT_INPUTS.annualReturnRate))),
+      inflationRate: Math.min(0.3, Math.max(0, parseNum('inf', DEFAULT_INPUTS.inflationRate))),
       brokerType: (brokerParam === 'external' ? 'external' : 'ro') as BrokerType,
       holdingOverOneYear: params.get('hold') !== '0',
       currency: (currencyParam === 'RON' ? 'RON' : 'EUR') as Currency,
@@ -124,7 +141,7 @@ export default function App() {
   const [stepUpRate, setStepUpRate] = useState<number>(loadInitialStepUp)
   const [isDark, setIsDark] = useState<boolean>(loadInitialTheme)
   const [lang, setLang] = useState<Language>(loadInitialLang)
-  const [isAdvanced, setIsAdvanced] = useState<boolean>(false)
+  const [isAdvanced, setIsAdvanced] = useState<boolean>(loadInitialAdvanced)
   const [copied, setCopied] = useState(false)
 
   const t = translations[lang]
@@ -139,6 +156,7 @@ export default function App() {
   }, [isDark])
 
   useEffect(() => {
+    document.documentElement.lang = lang
     try {
       localStorage.setItem(LANG_KEY, lang)
     } catch {
@@ -148,11 +166,32 @@ export default function App() {
 
   useEffect(() => {
     try {
+      localStorage.setItem(MODE_KEY, isAdvanced ? '1' : '0')
+    } catch {
+      // Ignoră erorile de stocare
+    }
+  }, [isAdvanced])
+
+  useEffect(() => {
+    try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(inputs))
     } catch {
       // Ignoră erorile de stocare
     }
   }, [inputs])
+
+  const handleInputsChange = (next: SimulatorInputs) => {
+    if (next.currency !== inputs.currency) {
+      const factor = next.currency === 'RON' ? 5 : 0.2
+      setInputs({
+        ...next,
+        initialAmount: Math.round(next.initialAmount * factor),
+        monthlyContribution: Math.round(next.monthlyContribution * factor),
+      })
+      return
+    }
+    setInputs(next)
+  }
 
   const fixedNoCrashProjection = useMemo(
     () => calculateEnhancedProjection(inputs, DEFAULT_CRASH, 0),
@@ -362,10 +401,10 @@ export default function App() {
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[22.5rem_minmax(0,1fr)]">
         <div className="print:hidden">
-          <InputPanel inputs={inputs} lang={lang} onChange={setInputs} />
+          <InputPanel inputs={inputs} lang={lang} onChange={handleInputsChange} />
 
           {isAdvanced && (
-            <>
+            <div className="animate-fade-in">
               <StepUpPanel
                 stepUpRate={stepUpRate}
                 monthlyContribution={inputs.monthlyContribution}
@@ -383,7 +422,7 @@ export default function App() {
                 stressedNetValue={summary.netNominalValue}
                 onChange={setCrash}
               />
-            </>
+            </div>
           )}
         </div>
 
@@ -460,10 +499,10 @@ export default function App() {
           <PassiveIncomeBox inputs={inputs} summary={summary} lang={lang} />
 
           {isAdvanced && (
-            <>
+            <div className="animate-fade-in">
               <CassOptimizerBox summary={summary} />
               <TerAndCashComparisonBox inputs={inputs} summary={summary} />
-            </>
+            </div>
           )}
 
           <YearlyTable yearly={projection.yearly} currency={inputs.currency} lang={lang} />
@@ -511,7 +550,7 @@ export default function App() {
       </div>
 
       {isAdvanced && (
-        <>
+        <div className="animate-fade-in">
           <ScenarioCompareBox
             inputs={inputs}
             summary={summary}
@@ -520,7 +559,7 @@ export default function App() {
           />
           <MonteCarloBox inputs={inputs} />
           <GoalAndDelayBox inputs={inputs} currentNetValue={summary.netNominalValue} />
-        </>
+        </div>
       )}
 
       <div id="sec-brokers" className="scroll-mt-20">
@@ -557,7 +596,7 @@ function EndpointStat({
 }) {
   return (
     <div
-      className={`rounded-xl px-3.5 py-2.5 ${
+      className={`rounded-xl px-3.5 py-2.5 transition-colors ${
         highlight
           ? 'border border-emerald-200/80 bg-emerald-50/60 dark:border-emerald-900/50 dark:bg-emerald-950/20'
           : 'bg-slate-50'

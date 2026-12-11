@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Flame, Trophy } from 'lucide-react'
 import type { Language } from '../i18n/translations.ts'
 import type { Currency, YearlyDataPoint } from '../types/simulator.ts'
@@ -19,8 +19,16 @@ export function SnowballAndFireBox({
 }: SnowballAndFireBoxProps) {
   const defaultExpenses = currency === 'EUR' ? 1_500 : 7_500
   const [monthlyExpenses, setMonthlyExpenses] = useState<number>(defaultExpenses)
+  const prevCurrencyRef = useRef<Currency>(currency)
 
-  // 1. Calculăm "Punctul de Inflexiune" (anul în care câștigul anual al portofoliului > banii depuși în acel an)
+  useEffect(() => {
+    if (prevCurrencyRef.current !== currency) {
+      const factor = currency === 'RON' ? 5 : 0.2
+      setMonthlyExpenses((prev) => Math.max(100, Math.round(prev * factor)))
+      prevCurrencyRef.current = currency
+    }
+  }, [currency])
+
   let crossoverYear: number | null = null
   let crossoverAnnualProfit = 0
   let crossoverAnnualContrib = 0
@@ -37,14 +45,12 @@ export function SnowballAndFireBox({
     }
   }
 
-  // 2. Calculăm pragul de Independență Financiară (FIRE = 25 x cheltuielile anuale, conform regulii de 4%)
   const fireTarget = Math.max(1, monthlyExpenses * 12 * 25)
   const fireProgressPct = Math.min(100, Math.round((netNominalValue / fireTarget) * 100))
   const coveredMonthlyExpenses = (netNominalValue * 0.04) / 12
 
   return (
     <section className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
-      {/* Card 1: Punctul de inflexiune (Bulgărele de zăpadă) */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
           <Flame className="h-4 w-4 text-orange-600" />
@@ -105,7 +111,6 @@ export function SnowballAndFireBox({
         )}
       </div>
 
-      {/* Card 2: Gradul de Independență Financiară (FIRE) */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
           <Trophy className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />

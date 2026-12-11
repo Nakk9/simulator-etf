@@ -3,18 +3,114 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
-    @apply bg-slate-50 text-slate-900 transition-colors duration-200;
+    @apply bg-slate-50 text-slate-900 antialiased transition-colors duration-200;
   }
 
   html.dark body {
-    background-color: #090d16;
+    background-color: #080c14;
     color: #f1f5f9;
   }
 }
 
-/* Adaptare automată pentru panourile și componentele existente în Night Mode */
-html.dark .bg-white {
+/* Slidere custom uniforme pe Chrome, Edge, Safari și Firefox */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: #e2e8f0;
+}
+
+html.dark input[type="range"]::-webkit-slider-runnable-track {
+  background: #1e293b;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 18px;
+  width: 18px;
+  border-radius: 9999px;
+  background: #047857;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+  margin-top: -6px;
+  transition: transform 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  background: #059669;
+  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.4);
+}
+
+input[type="range"]::-webkit-slider-thumb:active {
+  transform: scale(1.18);
+}
+
+html.dark input[type="range"]::-webkit-slider-thumb {
+  background: #10b981;
+  border-color: #0f172a;
+}
+
+input[type="range"].accent-rose-600::-webkit-slider-thumb {
+  background: #e11d48;
+}
+
+input[type="range"].accent-slate-600::-webkit-slider-thumb {
+  background: #475569;
+}
+
+/* Animație lină la deschiderea secțiunilor */
+@keyframes panelFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: panelFadeIn 0.2s ease-out forwards;
+}
+
+/* Scrollbar discret */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+/* Adaptare Night Mode pentru panourile și componentele existente */
+html.dark .bg-white,
+html.dark .bg-white\/95,
+html.dark .bg-white\/90 {
   background-color: #111827 !important;
 }
 
@@ -73,6 +169,8 @@ html.dark .recharts-default-tooltip {
   background-color: #0f172a !important;
   border-color: #334155 !important;
   color: #f8fafc !important;
+  border-radius: 12px !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5) !important;
 }
 
 html.dark .recharts-tooltip-item {

@@ -37,7 +37,7 @@ export function GrowthChart({ yearly, currency, lang }: GrowthChartProps) {
           <AreaChart data={yearly} margin={{ top: 8, right: 10, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="nominalGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#059669" stopOpacity={0.25} />
+                <stop offset="5%" stopColor="#059669" stopOpacity={0.28} />
                 <stop offset="95%" stopColor="#059669" stopOpacity={0.02} />
               </linearGradient>
               <linearGradient id="contribGrad" x1="0" y1="0" x2="0" y2="1">
@@ -45,18 +45,27 @@ export function GrowthChart({ yearly, currency, lang }: GrowthChartProps) {
                 <stop offset="95%" stopColor="#64748b" stopOpacity={0.02} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" opacity={0.5} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" opacity={0.22} />
             <XAxis
               dataKey="year"
               tick={{ fontSize: 11, fill: '#64748b' }}
               tickFormatter={(y) => `${t.chartYearPrefix} ${y}`}
+              axisLine={false}
+              tickLine={false}
             />
             <YAxis
               tick={{ fontSize: 11, fill: '#64748b' }}
               tickFormatter={formatCompact}
               width={48}
+              axisLine={false}
+              tickLine={false}
             />
             <Tooltip
+              contentStyle={{
+                borderRadius: '12px',
+                borderColor: '#e2e8f0',
+                fontSize: '12px',
+              }}
               formatter={(value, name) => [
                 formatCurrency(Number(value ?? 0), currency),
                 String(name ?? ''),
@@ -71,6 +80,7 @@ export function GrowthChart({ yearly, currency, lang }: GrowthChartProps) {
               stroke="#059669"
               strokeWidth={2.5}
               fill="url(#nominalGrad)"
+              isAnimationActive={false}
             />
             <Area
               type="monotone"
@@ -80,6 +90,7 @@ export function GrowthChart({ yearly, currency, lang }: GrowthChartProps) {
               strokeWidth={2}
               strokeDasharray="4 4"
               fill="none"
+              isAnimationActive={false}
             />
             <Area
               type="monotone"
@@ -88,6 +99,7 @@ export function GrowthChart({ yearly, currency, lang }: GrowthChartProps) {
               stroke="#64748b"
               strokeWidth={2}
               fill="url(#contribGrad)"
+              isAnimationActive={false}
             />
           </AreaChart>
         </ResponsiveContainer>
