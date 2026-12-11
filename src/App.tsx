@@ -3,13 +3,16 @@ import { Check, Globe, Layers, Moon, Printer, RotateCcw, Share2, Sparkles, Sun }
 import { NextStepsChecklist, TopBeginnerSteps } from './components/BeginnerGuide.tsx'
 import { BrokerCta } from './components/BrokerCta.tsx'
 import { CassOptimizerBox } from './components/CassOptimizerBox.tsx'
+import { DistVsAccTaxBox } from './components/DistVsAccTaxBox.tsx'
 import { GoalAndDelayBox } from './components/GoalAndDelayBox.tsx'
 import { GrowthChart } from './components/GrowthChart.tsx'
 import { InputPanel } from './components/InputPanel.tsx'
 import { ModelPortfoliosAndFaq } from './components/ModelPortfoliosAndFaq.tsx'
 import { MonteCarloBox } from './components/MonteCarloBox.tsx'
 import { PassiveIncomeBox } from './components/PassiveIncomeBox.tsx'
+import { PortfolioMixerBox } from './components/PortfolioMixerBox.tsx'
 import { ScenarioCompareBox } from './components/ScenarioCompareBox.tsx'
+import { SnowballAndFireBox } from './components/SnowballAndFireBox.tsx'
 import { StepUpPanel } from './components/StepUpPanel.tsx'
 import { StressTestPanel } from './components/StressTestPanel.tsx'
 import { TaxSummary } from './components/TaxSummary.tsx'
@@ -221,7 +224,6 @@ export default function App() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 print:hidden">
-          {/* Selector Limbă RO / EN */}
           <div className="inline-flex items-center rounded-xl border border-slate-200 bg-white p-0.5 shadow-sm">
             <Globe className="ml-2 mr-1 h-3.5 w-3.5 text-slate-500" />
             {(['ro', 'en'] as Language[]).map((code) => (
@@ -296,10 +298,8 @@ export default function App() {
         </div>
       </header>
 
-      {/* Ghid în 3 pași + Dicționar explicativ */}
       <TopBeginnerSteps lang={lang} />
 
-      {/* Bară: Mod Simplu vs Avansat + Exemple rapide */}
       <div className="mb-5 flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs sm:flex-row sm:items-center print:hidden">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="mr-1 text-xs font-medium text-slate-500">{t.quickScenarios}</span>
@@ -352,7 +352,6 @@ export default function App() {
         </div>
       </div>
 
-      {/* Zona principală: Input-uri în stânga, Rezultate în dreapta */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[22.5rem_minmax(0,1fr)]">
         <div className="print:hidden">
           <InputPanel inputs={inputs} lang={lang} onChange={setInputs} />
@@ -449,6 +448,7 @@ export default function App() {
           </div>
 
           <TaxSummary summary={summary} lang={lang} />
+          <DistVsAccTaxBox inputs={inputs} summary={summary} lang={lang} />
           <PassiveIncomeBox inputs={inputs} summary={summary} lang={lang} />
 
           {isAdvanced && (
@@ -468,7 +468,20 @@ export default function App() {
         </section>
       </div>
 
-      {/* Unelte avansate extinse */}
+      <SnowballAndFireBox
+        yearly={projection.yearly}
+        netNominalValue={summary.netNominalValue}
+        currency={inputs.currency}
+        lang={lang}
+      />
+
+      <PortfolioMixerBox
+        lang={lang}
+        onApplyReturnRate={(rate) =>
+          setInputs((prev) => ({ ...prev, annualReturnRate: rate }))
+        }
+      />
+
       {isAdvanced && (
         <>
           <ScenarioCompareBox
@@ -482,7 +495,6 @@ export default function App() {
         </>
       )}
 
-      {/* Ghid practic în 4 pași + Brokeri */}
       <NextStepsChecklist lang={lang} />
 
       <ModelPortfoliosAndFaq
