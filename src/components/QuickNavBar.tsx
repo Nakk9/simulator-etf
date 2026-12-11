@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowUp } from 'lucide-react'
+import { ArrowUp, Compass } from 'lucide-react'
 import type { Language } from '../i18n/translations.ts'
 
 interface QuickNavBarProps {
@@ -10,16 +10,16 @@ export function QuickNavBar({ lang }: QuickNavBarProps) {
   const [activeId, setActiveId] = useState<string>('sec-calculator')
 
   const items = [
-    { id: 'sec-calculator', label: lang === 'ro' ? '1. Calculator & Taxe' : '1. Calculator & Taxes' },
-    { id: 'sec-withdrawal', label: lang === 'ro' ? '2. Simulare Pensie' : '2. Retirement Drawdown' },
-    { id: 'sec-goals', label: lang === 'ro' ? '3. Obiective & FIRE' : '3. Goals & FIRE' },
-    { id: 'sec-mixer', label: lang === 'ro' ? '4. Mix Portofoliu' : '4. Portfolio Mixer' },
-    { id: 'sec-brokers', label: lang === 'ro' ? '5. Pași & Brokeri' : '5. Steps & Brokers' },
+    { id: 'sec-calculator', label: lang === 'ro' ? 'Calculator & Taxe' : 'Calculator & Taxes' },
+    { id: 'sec-withdrawal', label: lang === 'ro' ? 'Simulare Pensie' : 'Retirement Drawdown' },
+    { id: 'sec-goals', label: lang === 'ro' ? 'Obiective & FIRE' : 'Goals & FIRE' },
+    { id: 'sec-mixer', label: lang === 'ro' ? 'Mix Portofoliu' : 'Portfolio Mixer' },
+    { id: 'sec-brokers', label: lang === 'ro' ? 'Pași & Brokeri' : 'Steps & Brokers' },
   ]
 
   useEffect(() => {
     const handleScroll = () => {
-      const scrollPosition = window.scrollY + 180
+      const scrollPosition = window.scrollY + 190
       for (let i = items.length - 1; i >= 0; i--) {
         const el = document.getElementById(items[i].id)
         if (el && el.offsetTop <= scrollPosition) {
@@ -44,25 +44,27 @@ export function QuickNavBar({ lang }: QuickNavBarProps) {
   return (
     <nav
       aria-label="Section navigation"
-      className="sticky top-2 z-20 mb-5 flex items-center justify-between gap-2 rounded-2xl border border-slate-200/90 bg-white/95 px-3 py-2 shadow-sm backdrop-blur-xs print:hidden"
+      className="sticky top-3 z-30 mb-6 flex items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white/85 px-3 py-2 shadow-lg shadow-slate-900/5 backdrop-blur-md print:hidden"
     >
       <div className="flex items-center gap-1 overflow-x-auto">
-        <span className="shrink-0 pr-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-          {lang === 'ro' ? 'Salt la:' : 'Jump to:'}
+        <span className="hidden shrink-0 items-center gap-1 pl-1 pr-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 md:inline-flex">
+          <Compass className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+          {lang === 'ro' ? 'Navigare' : 'Explore'}
         </span>
-        {items.map((item) => {
+        {items.map((item, idx) => {
           const isActive = activeId === item.id
           return (
             <button
               key={item.id}
               type="button"
               onClick={() => scrollToSection(item.id)}
-              className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+              className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-medium transition-all ${
                 isActive
-                  ? 'bg-emerald-800 text-white dark:bg-emerald-600'
-                  : 'text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 dark:hover:bg-emerald-950/60 dark:hover:text-emerald-300'
+                  ? 'bg-emerald-800 text-white shadow-sm shadow-emerald-900/20 dark:bg-emerald-600'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
               }`}
             >
+              <span className="mr-1 opacity-65">{idx + 1}.</span>
               {item.label}
             </button>
           )
@@ -72,7 +74,7 @@ export function QuickNavBar({ lang }: QuickNavBarProps) {
       <button
         type="button"
         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+        className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-200/90 bg-slate-50/80 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
         title={lang === 'ro' ? 'Înapoi sus' : 'Back to top'}
       >
         <ArrowUp className="h-3.5 w-3.5" />

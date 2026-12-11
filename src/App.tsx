@@ -3,13 +3,16 @@ import {
   Check,
   FileSpreadsheet,
   Globe,
+  Landmark,
   Layers,
   Moon,
   Printer,
   RotateCcw,
   Share2,
+  ShieldCheck,
   Sparkles,
   Sun,
+  TrendingUp,
 } from 'lucide-react'
 import { NextStepsChecklist, TopBeginnerSteps } from './components/BeginnerGuide.tsx'
 import { BrokerCta } from './components/BrokerCta.tsx'
@@ -235,6 +238,16 @@ export default function App() {
   const { summary } = projection
   const netProfitOnly = Math.max(0, summary.nominalProfit - summary.taxAmount)
 
+  // Calcule pentru bara de compoziție și multiplicatorul de capital
+  const grossTotal = Math.max(1, summary.finalNominalValue)
+  const depositedPct = Math.min(100, (summary.totalContributions / grossTotal) * 100)
+  const netProfitPct = Math.min(100 - depositedPct, (netProfitOnly / grossTotal) * 100)
+  const taxPct = Math.max(0, 100 - depositedPct - netProfitPct)
+  const capitalMultiplier =
+    summary.totalContributions > 0
+      ? summary.netNominalValue / summary.totalContributions
+      : 1
+
   const presets = [
     { label: t.presetSp500, annualReturnRate: 0.1 },
     { label: t.presetWorld, annualReturnRate: 0.08 },
@@ -277,92 +290,108 @@ export default function App() {
   }
 
   return (
-    <div className="mx-auto min-h-svh max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
-      <header className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-            {t.badge}
-          </p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-900">
-            {t.title}
-          </h1>
-          <p className="mt-2 text-sm leading-6 text-slate-600">{t.subtitle}</p>
+    <div className="mx-auto min-h-svh max-w-6xl px-4 py-7 sm:px-6 lg:py-10">
+      {/* Header Premium cu Emblemă Brand și Controale Grupate */}
+      <header className="mb-7 flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+        <div className="flex items-start gap-3.5 sm:items-center">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-700 to-emerald-900 text-white shadow-md shadow-emerald-900/20 ring-1 ring-emerald-500/30">
+            <TrendingUp className="h-6 w-6 text-emerald-200" />
+          </div>
+
+          <div className="max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50/80 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                {t.badge}
+              </span>
+            </div>
+            <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+              {t.title}
+            </h1>
+            <p className="mt-1 text-sm leading-6 text-slate-600">{t.subtitle}</p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 print:hidden">
-          <div className="inline-flex items-center rounded-xl border border-slate-200 bg-white p-0.5 shadow-sm">
-            <Globe className="ml-2 mr-1 h-3.5 w-3.5 text-slate-500" />
-            {(['ro', 'en'] as Language[]).map((code) => (
-              <button
-                key={code}
-                type="button"
-                onClick={() => setLang(code)}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold uppercase transition ${
-                  lang === code
-                    ? 'bg-emerald-800 text-white dark:bg-emerald-600'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {code}
-              </button>
-            ))}
+          {/* Grup Preferințe: Limbă + Temă + Reset */}
+          <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200/90 bg-white p-1 shadow-2xs">
+            <div className="inline-flex items-center rounded-lg bg-slate-50 p-0.5">
+              <Globe className="ml-1.5 mr-1 h-3.5 w-3.5 text-slate-400" />
+              {(['ro', 'en'] as Language[]).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setLang(code)}
+                  className={`rounded-md px-2 py-1 text-[11px] font-bold uppercase transition ${
+                    lang === code
+                      ? 'bg-emerald-800 text-white shadow-2xs dark:bg-emerald-600'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {code}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsDark((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
+              title={isDark ? t.dayMode : t.nightMode}
+            >
+              {isDark ? (
+                <>
+                  <Sun className="h-3.5 w-3.5 text-amber-400" />
+                  <span className="hidden sm:inline">{t.dayMode}</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="h-3.5 w-3.5 text-slate-700" />
+                  <span className="hidden sm:inline">{t.nightMode}</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleReset}
+              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+              title={t.reset}
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{t.reset}</span>
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setIsDark((prev) => !prev)}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
-          >
-            {isDark ? (
-              <>
-                <Sun className="h-3.5 w-3.5 text-amber-400" />
-                {t.dayMode}
-              </>
-            ) : (
-              <>
-                <Moon className="h-3.5 w-3.5 text-slate-700" />
-                {t.nightMode}
-              </>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={handleReset}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 shadow-sm transition hover:bg-slate-50 hover:text-slate-900"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            {t.reset}
-          </button>
-
+          {/* Grup Export & Share */}
           <button
             type="button"
             onClick={() =>
               downloadProjectionCsv(projection.yearly, summary, inputs.currency, lang)
             }
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-slate-300 hover:bg-slate-50"
           >
             <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
-            Excel / CSV
+            Excel
           </button>
 
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-slate-300 hover:bg-slate-50"
           >
-            <Printer className="h-3.5 w-3.5" />
-            {t.exportPdf}
+            <Printer className="h-3.5 w-3.5 text-slate-600" />
+            PDF
           </button>
 
           <button
             type="button"
             onClick={handleCopyShareLink}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-medium text-white shadow-sm transition hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-800 to-emerald-700 px-3.5 py-2 text-xs font-semibold text-white shadow-sm shadow-emerald-900/20 transition hover:from-emerald-700 hover:to-emerald-600 dark:from-emerald-600 dark:to-emerald-500"
           >
             {copied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-emerald-300" />
+                <Check className="h-3.5 w-3.5 text-emerald-200" />
                 {t.linkCopied}
               </>
             ) : (
@@ -381,10 +410,10 @@ export default function App() {
 
       <div
         id="sec-calculator"
-        className="mb-5 flex scroll-mt-20 flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs sm:flex-row sm:items-center print:hidden"
+        className="mb-5 flex scroll-mt-20 flex-col justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white p-3.5 sm:flex-row sm:items-center print:hidden"
       >
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-xs font-medium text-slate-500">{t.quickScenarios}</span>
+          <span className="mr-1 text-xs font-semibold text-slate-500">{t.quickScenarios}</span>
           {presets.map((preset) => {
             const isActive = Math.abs(inputs.annualReturnRate - preset.annualReturnRate) < 0.001
             return (
@@ -394,9 +423,9 @@ export default function App() {
                 onClick={() =>
                   setInputs((prev) => ({ ...prev, annualReturnRate: preset.annualReturnRate }))
                 }
-                className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
                   isActive
-                    ? 'bg-emerald-800 text-white dark:bg-emerald-600'
+                    ? 'bg-emerald-800 text-white shadow-2xs dark:bg-emerald-600'
                     : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                 }`}
               >
@@ -406,7 +435,7 @@ export default function App() {
           })}
         </div>
 
-        <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-1">
+        <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
           <button
             type="button"
             onClick={() => setIsAdvanced(false)}
@@ -461,17 +490,29 @@ export default function App() {
           )}
         </div>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        {/* Card Principal Rezultat — Wealth Dashboard */}
+        <section className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-7">
+          {/* Linie decorativă superioară accent emerald */}
+          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-600 via-teal-500 to-sky-500" />
+
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-medium text-slate-500">{t.finalValueTitle}</h2>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              {t.finalValueTitle}
+            </h2>
             <div className="flex flex-wrap items-center gap-1.5">
+              {capitalMultiplier > 1.05 && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                  {capitalMultiplier.toFixed(1)}x{' '}
+                  {lang === 'ro' ? 'banii depuși' : 'your deposits'}
+                </span>
+              )}
               {stepUpRate > 0 && (
-                <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-medium text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
+                <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-semibold text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
                   {t.badgeStepUp.replace('{rate}', String(Math.round(stepUpRate * 100)))}
                 </span>
               )}
               {crash.enabled && (
-                <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-medium text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
+                <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
                   {t.badgeCrash
                     .replace('{drop}', String(Math.round(crash.crashDrop * 100)))
                     .replace('{year}', String(Math.min(inputs.years, crash.crashYear)))}
@@ -481,23 +522,67 @@ export default function App() {
           </div>
 
           <p
-            className="mt-1 text-3xl font-semibold tracking-tight text-slate-900 tabular-nums sm:text-4xl"
+            className="font-display mt-2 text-4xl font-extrabold tracking-tight text-slate-900 tabular-nums sm:text-5xl"
             aria-live="polite"
           >
             {formatCurrency(summary.netNominalValue, inputs.currency)}
           </p>
 
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1.5 text-sm text-slate-600">
             {t.afterTaxSubtitle
               .replace('{tax}', `${Math.round(summary.taxRate * 100)}%`)
               .replace('{years}', String(inputs.years))
               .replace('{unit}', inputs.years === 1 ? t.yearUnit : t.yearsUnit)}{' '}
             {t.todayPurchasingPower}{' '}
-            <strong className="font-semibold text-slate-800">
+            <strong className="font-semibold text-slate-900">
               {formatCurrency(summary.netRealValue, inputs.currency)}
             </strong>
             .
           </p>
+
+          {/* Bară vizuală de compoziție a capitalului */}
+          <div className="mt-5">
+            <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+              <div
+                className="bg-slate-500 transition-all duration-300"
+                style={{ width: `${depositedPct}%` }}
+                title={`${t.statDeposited}: ${Math.round(depositedPct)}%`}
+              />
+              <div
+                className="bg-emerald-600 transition-all duration-300"
+                style={{ width: `${netProfitPct}%` }}
+                title={`${t.statProfitNet}: ${Math.round(netProfitPct)}%`}
+              />
+              {taxPct > 0.2 && (
+                <div
+                  className="bg-amber-400 transition-all duration-300"
+                  style={{ width: `${taxPct}%` }}
+                  title={`Impozit: ${Math.round(taxPct)}%`}
+                />
+              )}
+            </div>
+            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-slate-500" />
+                {lang === 'ro' ? 'Capital propriu' : 'Your capital'}:{' '}
+                <strong className="text-slate-700">{Math.round(depositedPct)}%</strong>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-emerald-600" />
+                {lang === 'ro' ? 'Profit net' : 'Net profit'}:{' '}
+                <strong className="text-emerald-700 dark:text-emerald-400">
+                  {Math.round(netProfitPct)}%
+                </strong>
+              </span>
+              {taxPct > 0.2 && (
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-amber-400" />
+                  {lang === 'ro' ? 'Impozit' : 'Tax'}:{' '}
+                  <strong className="text-slate-700">{taxPct.toFixed(1)}%</strong>
+                </span>
+              )}
+            </div>
+          </div>
 
           <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <EndpointStat
@@ -626,7 +711,54 @@ export default function App() {
         </div>
       </div>
 
-      <p className="mt-6 text-xs leading-5 text-slate-500">{t.disclaimer}</p>
+      {/* Footer Executive de Încredere */}
+      <footer className="mt-10 rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6">
+        <div className="grid grid-cols-1 gap-4 border-b border-slate-100 pb-5 sm:grid-cols-3">
+          <div className="flex items-start gap-2.5">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
+            <div>
+              <p className="text-xs font-semibold text-slate-900">
+                {lang === 'ro' ? '100% Privat în Browser' : '100% Client-Side Privacy'}
+              </p>
+              <p className="mt-0.5 text-[11px] leading-4 text-slate-500">
+                {lang === 'ro'
+                  ? 'Nicio sumă introdusă nu este trimisă pe vreun server. Totul se calculează local pe dispozitivul tău.'
+                  : 'Zero financial data leaves your device. All calculations run locally in your browser.'}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-2.5">
+            <Landmark className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
+            <div>
+              <p className="text-xs font-semibold text-slate-900">
+                {lang === 'ro' ? 'Fiscalitate România 2026' : 'Romanian Tax Rules 2026'}
+              </p>
+              <p className="mt-0.5 text-[11px] leading-4 text-slate-500">
+                {lang === 'ro'
+                  ? 'Include reținerea la sursă (1% / 3%) pentru brokeri înregistrați în RO vs. 10% extern și pragurile CASS.'
+                  : 'Models 1% / 3% withholding tax for Romanian-registered brokers vs. 10% foreign brokers and CASS thresholds.'}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-2.5">
+            <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
+            <div>
+              <p className="text-xs font-semibold text-slate-900">
+                {lang === 'ro' ? 'Dobândă Compusă & Inflație' : 'Compounding & Real Value'}
+              </p>
+              <p className="mt-0.5 text-[11px] leading-4 text-slate-500">
+                {lang === 'ro'
+                  ? 'Calculează atât suma nominală brută, cât și puterea reală de cumpărare ajustată la inflație.'
+                  : 'Projects both nominal figures and inflation-adjusted purchasing power in today’s money.'}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <p className="mt-4 text-xs leading-5 text-slate-500">{t.disclaimer}</p>
+      </footer>
     </div>
   )
 }
@@ -646,15 +778,15 @@ function EndpointStat({
 }) {
   return (
     <div
-      className={`rounded-xl px-3.5 py-2.5 transition-colors ${
+      className={`rounded-xl border px-4 py-3 transition-colors ${
         highlight
-          ? 'border border-emerald-200/80 bg-emerald-50/60 dark:border-emerald-900/50 dark:bg-emerald-950/20'
-          : 'bg-slate-50'
+          ? 'border-emerald-200/90 bg-emerald-50/70 dark:border-emerald-800/60 dark:bg-emerald-950/30'
+          : 'border-slate-200/70 bg-slate-50'
       }`}
     >
       <dt className="text-xs font-medium text-slate-600">{label}</dt>
       <dd
-        className={`mt-1 text-base font-semibold tabular-nums ${
+        className={`font-display mt-1 text-lg font-bold tabular-nums ${
           highlight ? 'text-emerald-800 dark:text-emerald-300' : 'text-slate-900'
         }`}
       >

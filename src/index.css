@@ -6,19 +6,50 @@
   html {
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   }
 
   body {
-    @apply bg-slate-50 text-slate-900 antialiased transition-colors duration-200;
+    background-color: #f6f8fb;
+    background-image:
+      radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16, 185, 129, 0.11), transparent 70%),
+      radial-gradient(ellipse 50% 35% at 85% 5%, rgba(14, 165, 233, 0.06), transparent 65%);
+    background-repeat: no-repeat;
+    color: #0f172a;
+    @apply antialiased transition-colors duration-200;
   }
 
   html.dark body {
-    background-color: #080c14;
+    background-color: #070b12;
+    background-image:
+      radial-gradient(ellipse 85% 45% at 50% -10%, rgba(16, 185, 129, 0.14), transparent 70%),
+      radial-gradient(ellipse 45% 35% at 85% 5%, rgba(56, 189, 248, 0.06), transparent 65%);
     color: #f1f5f9;
   }
 }
 
-/* Slidere custom uniforme pe Chrome, Edge, Safari și Firefox */
+/* Elevație și contur premium pentru cardurile principale */
+.rounded-2xl.border.bg-white,
+section.rounded-2xl.border {
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 10px 28px -12px rgba(15, 23, 42, 0.08);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+html.dark .rounded-2xl.border.bg-white,
+html.dark section.rounded-2xl.border {
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.04) inset,
+    0 14px 34px -14px rgba(0, 0, 0, 0.65);
+}
+
+/* Slidere tactile cu inel luminos la atingere */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
@@ -30,53 +61,68 @@ input[type="range"]::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 9999px;
   background: #e2e8f0;
+  transition: background-color 0.15s ease;
+}
+
+input[type="range"]:hover::-webkit-slider-runnable-track {
+  background: #cbd5e1;
 }
 
 html.dark input[type="range"]::-webkit-slider-runnable-track {
   background: #1e293b;
 }
 
+html.dark input[type="range"]:hover::-webkit-slider-runnable-track {
+  background: #334155;
+}
+
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  height: 18px;
-  width: 18px;
+  height: 19px;
+  width: 19px;
   border-radius: 9999px;
-  background: #047857;
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
   border: 2.5px solid #ffffff;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
-  margin-top: -6px;
-  transition: transform 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+  box-shadow:
+    0 2px 6px rgba(15, 23, 42, 0.25),
+    0 0 0 1px rgba(4, 120, 87, 0.2);
+  margin-top: -6.5px;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
 }
 
 input[type="range"]::-webkit-slider-thumb:hover {
-  transform: scale(1.12);
-  background: #059669;
-  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.4);
+  transform: scale(1.14);
+  box-shadow:
+    0 4px 12px rgba(5, 150, 105, 0.4),
+    0 0 0 4px rgba(16, 185, 129, 0.16);
 }
 
 input[type="range"]::-webkit-slider-thumb:active {
-  transform: scale(1.18);
+  transform: scale(1.2);
+  box-shadow:
+    0 4px 14px rgba(5, 150, 105, 0.5),
+    0 0 0 6px rgba(16, 185, 129, 0.22);
 }
 
 html.dark input[type="range"]::-webkit-slider-thumb {
-  background: #10b981;
-  border-color: #0f172a;
+  background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+  border-color: #0d1422;
 }
 
 input[type="range"].accent-rose-600::-webkit-slider-thumb {
-  background: #e11d48;
+  background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
 }
 
 input[type="range"].accent-slate-600::-webkit-slider-thumb {
-  background: #475569;
+  background: linear-gradient(135deg, #64748b 0%, #475569 100%);
 }
 
-/* Animație lină la deschiderea secțiunilor */
+/* Animație lină la deschiderea panourilor */
 @keyframes panelFadeIn {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(-5px);
   }
   to {
     opacity: 1;
@@ -85,7 +131,7 @@ input[type="range"].accent-slate-600::-webkit-slider-thumb {
 }
 
 .animate-fade-in {
-  animation: panelFadeIn 0.2s ease-out forwards;
+  animation: panelFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* Scrollbar discret */
@@ -104,36 +150,38 @@ input[type="range"].accent-slate-600::-webkit-slider-thumb {
 }
 
 html.dark ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #273449;
 }
 
-/* Adaptare Night Mode pentru panourile și componentele existente */
+/* Mod Noapte Obsidian pe 3 niveluri de profunzime */
 html.dark .bg-white,
 html.dark .bg-white\/95,
-html.dark .bg-white\/90 {
-  background-color: #111827 !important;
+html.dark .bg-white\/90,
+html.dark .bg-white\/85 {
+  background-color: #0d1422 !important;
 }
 
 html.dark .bg-slate-50,
 html.dark .bg-slate-50\/70,
 html.dark .bg-slate-50\/80,
-html.dark .bg-slate-50\/60 {
-  background-color: #1e293b !important;
+html.dark .bg-slate-50\/60,
+html.dark .bg-slate-50\/50 {
+  background-color: #151f32 !important;
 }
 
 html.dark .bg-slate-100 {
-  background-color: #334155 !important;
+  background-color: #1e293b !important;
 }
 
 html.dark .border-slate-200,
 html.dark .border-slate-200\/80,
 html.dark .border-slate-200\/90,
 html.dark .border-slate-100 {
-  border-color: #1f2937 !important;
+  border-color: #1e293b !important;
 }
 
 html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
-  border-color: #1f2937 !important;
+  border-color: #1e293b !important;
 }
 
 html.dark .text-slate-900 {
@@ -159,28 +207,27 @@ html.dark .text-slate-500 {
 html.dark input[type="number"],
 html.dark input[type="text"],
 html.dark select {
-  background-color: #0f172a !important;
+  background-color: #090e18 !important;
   color: #f8fafc !important;
-  border-color: #334155 !important;
+  border-color: #273449 !important;
 }
 
-/* Tooltip grafic Recharts în Night Mode */
 html.dark .recharts-default-tooltip {
-  background-color: #0f172a !important;
-  border-color: #334155 !important;
+  background-color: #090e18 !important;
+  border-color: #273449 !important;
   color: #f8fafc !important;
   border-radius: 12px !important;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5) !important;
+  box-shadow: 0 12px 30px -5px rgba(0, 0, 0, 0.65) !important;
 }
 
 html.dark .recharts-tooltip-item {
   color: #e2e8f0 !important;
 }
 
-/* Forțează tema luminoasă la export PDF / printare */
 @media print {
   html.dark body {
     background-color: #ffffff !important;
+    background-image: none !important;
     color: #0f172a !important;
   }
 }
