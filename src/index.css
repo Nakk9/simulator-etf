@@ -27,10 +27,10 @@
   body {
     background-color: #f5f7fb;
     background-image:
-      radial-gradient(ellipse 80% 42% at 50% -8%, rgba(16, 185, 129, 0.13), transparent 70%),
-      radial-gradient(ellipse 45% 32% at 88% 4%, rgba(14, 165, 233, 0.07), transparent 65%),
-      radial-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 22px 22px;
+      radial-gradient(ellipse 80% 42% at 50% -8%, rgba(16, 185, 129, 0.12), transparent 70%),
+      radial-gradient(ellipse 45% 32% at 88% 4%, rgba(14, 165, 233, 0.06), transparent 65%),
+      radial-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 24px 24px;
     background-repeat: no-repeat, no-repeat, repeat;
     color: #0f172a;
     @apply antialiased transition-colors duration-200;
@@ -42,20 +42,25 @@
       radial-gradient(ellipse 85% 42% at 50% -8%, rgba(16, 185, 129, 0.16), transparent 70%),
       radial-gradient(ellipse 45% 32% at 88% 4%, rgba(56, 189, 248, 0.07), transparent 65%),
       radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 22px 22px;
+    background-size: 100% 100%, 100% 100%, 24px 24px;
     background-repeat: no-repeat, no-repeat, repeat;
     color: #f1f5f9;
   }
 }
 
-/* Elevație multi-strat și reflexie fină pe conturul cardurilor */
+/* Elevație multi-strat și contur fin pe carduri */
 .rounded-2xl.border.bg-white,
 section.rounded-2xl.border {
   box-shadow:
     0 1px 0 0 rgba(255, 255, 255, 0.85) inset,
     0 1px 2px rgba(15, 23, 42, 0.04),
-    0 12px 32px -12px rgba(15, 23, 42, 0.09);
+    0 12px 32px -12px rgba(15, 23, 42, 0.08);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rounded-2xl.border.bg-white:hover,
+section.rounded-2xl.border:hover {
+  border-color: rgba(148, 163, 184, 0.55);
 }
 
 html.dark .rounded-2xl.border.bg-white,
@@ -65,12 +70,17 @@ html.dark section.rounded-2xl.border {
     0 16px 38px -14px rgba(0, 0, 0, 0.72);
 }
 
-/* Feedback tactil la apăsare pe butoane */
+html.dark .rounded-2xl.border.bg-white:hover,
+html.dark section.rounded-2xl.border:hover {
+  border-color: rgba(51, 65, 85, 0.95);
+}
+
+/* Feedback tactil la apăsare */
 button:not(:disabled):active {
   transform: scale(0.985);
 }
 
-/* Focus rings curate și coerente pe toate câmpurile */
+/* Focus rings curate */
 input[type="number"],
 input[type="text"],
 select {
@@ -85,7 +95,7 @@ select:focus {
   box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
 }
 
-/* Slidere tactile cu inel luminos */
+/* Slidere tactile */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
@@ -154,7 +164,6 @@ input[type="range"].accent-slate-600::-webkit-slider-thumb {
   background: linear-gradient(135deg, #64748b 0%, #475569 100%);
 }
 
-/* Animație lină la deschiderea panourilor */
 @keyframes panelFadeIn {
   from {
     opacity: 0;
@@ -170,10 +179,9 @@ input[type="range"].accent-slate-600::-webkit-slider-thumb {
   animation: panelFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Scrollbar discret */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -189,7 +197,7 @@ html.dark ::-webkit-scrollbar-thumb {
   background: #273449;
 }
 
-/* Mod Noapte Obsidian pe 3 niveluri de profunzime */
+/* Mod Noapte Obsidian */
 html.dark .bg-white,
 html.dark .bg-white\/95,
 html.dark .bg-white\/90,

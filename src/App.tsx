@@ -19,10 +19,12 @@ import {
   SlidersHorizontal,
   Sun,
   TrendingUp,
+  Wallet,
 } from 'lucide-react'
 import { ActionBlueprintBox } from './components/ActionBlueprintBox.tsx'
 import { AnimatedCurrency } from './components/AnimatedCurrency.tsx'
 import { NextStepsChecklist } from './components/BeginnerGuide.tsx'
+import { BrandLogo } from './components/BrandLogo.tsx'
 import { BrokerCta } from './components/BrokerCta.tsx'
 import { CassOptimizerBox } from './components/CassOptimizerBox.tsx'
 import { DistVsAccTaxBox } from './components/DistVsAccTaxBox.tsx'
@@ -255,31 +257,40 @@ export default function App() {
       ? Math.max(0, summary.nominalProfit * (0.1 - summary.taxRate))
       : 0
 
-  const presets = [
-    { label: t.presetSp500, annualReturnRate: 0.1 },
-    { label: t.presetWorld, annualReturnRate: 0.08 },
-    { label: t.presetSafe, annualReturnRate: 0.05 },
+  const returnPresets = [
+    {
+      label: lang === 'ro' ? 'S&P 500 · 10%' : 'S&P 500 · 10%',
+      annualReturnRate: 0.1,
+    },
+    {
+      label: lang === 'ro' ? 'Global · 8%' : 'Global · 8%',
+      annualReturnRate: 0.08,
+    },
+    {
+      label: lang === 'ro' ? 'Prudent · 5%' : 'Conservative · 5%',
+      annualReturnRate: 0.05,
+    },
   ]
 
   const tabs: Array<{ id: WorkspaceTab; label: string; icon: typeof BarChart3 }> = [
     {
       id: 'overview',
-      label: lang === 'ro' ? '1. Simulare & Grafic' : '1. Projection & Chart',
+      label: lang === 'ro' ? 'Simulare & Grafic' : 'Projection & Chart',
       icon: BarChart3,
     },
     {
       id: 'tax',
-      label: lang === 'ro' ? '2. Fiscalitate & Strategii RO' : '2. RO Taxes & Alternatives',
+      label: lang === 'ro' ? 'Fiscalitate RO' : 'RO Tax & Bonds',
       icon: Scale,
     },
     {
       id: 'fire',
-      label: lang === 'ro' ? '3. Pensie & Obiective FIRE' : '3. Retirement & FIRE Goals',
+      label: lang === 'ro' ? 'Pensie & FIRE' : 'Retirement & FIRE',
       icon: PiggyBank,
     },
     {
       id: 'portfolio',
-      label: lang === 'ro' ? '4. Portofoliu & Scenarii' : '4. Portfolio & Scenarios',
+      label: lang === 'ro' ? 'Portofoliu & Scenarii' : 'Portfolio & Plans',
       icon: Briefcase,
     },
   ]
@@ -321,12 +332,10 @@ export default function App() {
 
   return (
     <div className="mx-auto min-h-svh max-w-6xl px-4 py-6 sm:px-6 lg:py-9">
-      {/* Header Aerisit */}
+      {/* Header cu Logo Personalizat */}
       <header className="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div className="flex items-start gap-3.5 sm:items-center">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-600 via-emerald-800 to-slate-900 text-white shadow-md shadow-emerald-900/20 ring-1 ring-emerald-400/30">
-            <TrendingUp className="h-5 w-5 text-emerald-200" />
-          </div>
+          <BrandLogo />
 
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -435,10 +444,13 @@ export default function App() {
         onSwitchTab={setActiveTab}
       />
 
-      {/* Bară de Navigare pe 4 Tab-uri Focuse (Elimină aglomerația) */}
-      <div className="sticky top-3 z-30 mb-6 flex flex-col justify-between gap-2.5 rounded-2xl border border-slate-200/90 bg-white/90 p-2 shadow-lg shadow-slate-900/5 backdrop-blur-md lg:flex-row lg:items-center print:hidden">
-        <div className="flex items-center gap-1 overflow-x-auto">
-          {tabs.map((tab) => {
+      {/* Bară de Navigare Echilibrată (4 coloane egale, zero overflow / zero scrollbar) */}
+      <nav
+        aria-label="Workspace views"
+        className="sticky top-3 z-30 mb-6 rounded-2xl border border-slate-200/90 bg-white/95 p-1.5 shadow-lg shadow-slate-900/5 backdrop-blur-md print:hidden"
+      >
+        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+          {tabs.map((tab, idx) => {
             const Icon = tab.icon
             const isActive = activeTab === tab.id
             return (
@@ -446,47 +458,24 @@ export default function App() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
+                className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold transition-all ${
                   isActive
                     ? 'bg-emerald-800 text-white shadow-sm shadow-emerald-900/20 dark:bg-emerald-600'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
-                {tab.label}
+                <Icon className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">
+                  <span className="mr-1 opacity-65">{idx + 1}.</span>
+                  {tab.label}
+                </span>
               </button>
             )
           })}
         </div>
+      </nav>
 
-        {/* Scenarii rapide de randament */}
-        <div className="flex items-center gap-1 overflow-x-auto border-t border-slate-100 pt-2 lg:border-t-0 lg:pt-0">
-          <span className="mr-1 shrink-0 text-[11px] font-semibold text-slate-400">
-            {lang === 'ro' ? 'Randament:' : 'Return:'}
-          </span>
-          {presets.map((preset) => {
-            const isActive = Math.abs(inputs.annualReturnRate - preset.annualReturnRate) < 0.001
-            return (
-              <button
-                key={preset.label}
-                type="button"
-                onClick={() =>
-                  setInputs((prev) => ({ ...prev, annualReturnRate: preset.annualReturnRate }))
-                }
-                className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
-                  isActive
-                    ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/80 dark:text-emerald-300'
-                    : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
-                }`}
-              >
-                {preset.label}
-              </button>
-            )
-          })}
-        </div>
-      </div>
-
-      {/* Layout Principal: Panou Parametri Fix în Stânga + Conținutul Tab-ului Activ în Dreapta */}
+      {/* Layout Principal */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
         {/* Coloana Stângă: Parametrii Tăi */}
         <div className="print:hidden">
@@ -542,12 +531,54 @@ export default function App() {
           {activeTab === 'overview' && (
             <div className="animate-fade-in space-y-6">
               <section className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-7">
+                {/* Accent superior + lumină ambientală discretă */}
                 <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-400 to-sky-500" />
+                <div className="pointer-events-none absolute -top-24 -right-24 h-56 w-56 rounded-full bg-emerald-500/8 blur-3xl" />
 
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    {t.finalValueTitle}
-                  </h2>
+                {/* Rând superior: Titlu + Comutator Rapid de Randament */}
+                <div className="flex flex-col justify-between gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center">
+                  <div>
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      {t.finalValueTitle}
+                    </h2>
+                  </div>
+
+                  <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-slate-200/80 bg-slate-50 p-1 print:hidden">
+                    {returnPresets.map((preset) => {
+                      const isActive =
+                        Math.abs(inputs.annualReturnRate - preset.annualReturnRate) < 0.001
+                      return (
+                        <button
+                          key={preset.label}
+                          type="button"
+                          onClick={() =>
+                            setInputs((prev) => ({
+                              ...prev,
+                              annualReturnRate: preset.annualReturnRate,
+                            }))
+                          }
+                          className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                            isActive
+                              ? 'bg-white text-emerald-800 shadow-2xs dark:text-emerald-300'
+                              : 'text-slate-600 hover:text-slate-900'
+                          }`}
+                        >
+                          {preset.label}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+
+                {/* Suma Principală + Badge-uri de Performanță */}
+                <div className="mt-4 flex flex-wrap items-baseline justify-between gap-3">
+                  <p
+                    className="font-display bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-900 bg-clip-text text-4xl font-extrabold tracking-tight text-transparent tabular-nums sm:text-5xl dark:from-white dark:via-slate-100 dark:to-emerald-300"
+                    aria-live="polite"
+                  >
+                    <AnimatedCurrency value={summary.netNominalValue} currency={inputs.currency} />
+                  </p>
+
                   <div className="flex flex-wrap items-center gap-1.5">
                     {capitalMultiplier > 1.05 && (
                       <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300">
@@ -570,13 +601,6 @@ export default function App() {
                     )}
                   </div>
                 </div>
-
-                <p
-                  className="font-display mt-2 bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-900 bg-clip-text text-4xl font-extrabold tracking-tight text-transparent tabular-nums sm:text-5xl dark:from-white dark:via-slate-100 dark:to-emerald-300"
-                  aria-live="polite"
-                >
-                  <AnimatedCurrency value={summary.netNominalValue} currency={inputs.currency} />
-                </p>
 
                 <p className="mt-1.5 text-sm text-slate-600">
                   {t.afterTaxSubtitle
@@ -660,12 +684,14 @@ export default function App() {
                     note={t.statDepositedNote}
                     value={summary.totalContributions}
                     currency={inputs.currency}
+                    icon={Wallet}
                   />
                   <EndpointStat
                     label={t.statProfitNet}
                     note={t.statProfitNetNote}
                     value={netProfitOnly}
                     currency={inputs.currency}
+                    icon={TrendingUp}
                     highlight
                   />
                   <EndpointStat
@@ -673,6 +699,7 @@ export default function App() {
                     note={t.statGrossNote}
                     value={summary.finalNominalValue}
                     currency={inputs.currency}
+                    icon={Landmark}
                   />
                 </dl>
 
@@ -839,25 +866,34 @@ function EndpointStat({
   note,
   value,
   currency,
+  icon: Icon,
   highlight = false,
 }: {
   label: string
   note: string
   value: number
   currency: Currency
+  icon: typeof Wallet
   highlight?: boolean
 }) {
   return (
     <div
-      className={`rounded-xl border px-4 py-3 transition-colors ${
+      className={`rounded-xl border px-4 py-3.5 transition-colors ${
         highlight
           ? 'border-emerald-200/90 bg-emerald-50/70 dark:border-emerald-800/60 dark:bg-emerald-950/30'
           : 'border-slate-200/70 bg-slate-50'
       }`}
     >
-      <dt className="text-xs font-medium text-slate-600">{label}</dt>
+      <div className="flex items-center justify-between gap-2">
+        <dt className="text-xs font-medium text-slate-600">{label}</dt>
+        <Icon
+          className={`h-3.5 w-3.5 ${
+            highlight ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-400'
+          }`}
+        />
+      </div>
       <dd
-        className={`font-display mt-1 text-lg font-bold tabular-nums ${
+        className={`font-display mt-1.5 text-lg font-bold tabular-nums ${
           highlight ? 'text-emerald-800 dark:text-emerald-300' : 'text-slate-900'
         }`}
       >
