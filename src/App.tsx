@@ -11,12 +11,15 @@ import { ModelPortfoliosAndFaq } from './components/ModelPortfoliosAndFaq.tsx'
 import { MonteCarloBox } from './components/MonteCarloBox.tsx'
 import { PassiveIncomeBox } from './components/PassiveIncomeBox.tsx'
 import { PortfolioMixerBox } from './components/PortfolioMixerBox.tsx'
+import { QuickNavBar } from './components/QuickNavBar.tsx'
+import { ReverseGoalBox } from './components/ReverseGoalBox.tsx'
 import { ScenarioCompareBox } from './components/ScenarioCompareBox.tsx'
 import { SnowballAndFireBox } from './components/SnowballAndFireBox.tsx'
 import { StepUpPanel } from './components/StepUpPanel.tsx'
 import { StressTestPanel } from './components/StressTestPanel.tsx'
 import { TaxSummary } from './components/TaxSummary.tsx'
 import { TerAndCashComparisonBox } from './components/TerAndCashComparisonBox.tsx'
+import { WithdrawalPhaseBox } from './components/WithdrawalPhaseBox.tsx'
 import { YearlyTable } from './components/YearlyTable.tsx'
 import { translations, type Language } from './i18n/translations.ts'
 import type { BrokerType, Currency, SimulatorInputs } from './types/simulator.ts'
@@ -300,7 +303,12 @@ export default function App() {
 
       <TopBeginnerSteps lang={lang} />
 
-      <div className="mb-5 flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs sm:flex-row sm:items-center print:hidden">
+      <QuickNavBar lang={lang} />
+
+      <div
+        id="sec-calculator"
+        className="mb-5 flex scroll-mt-20 flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs sm:flex-row sm:items-center print:hidden"
+      >
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="mr-1 text-xs font-medium text-slate-500">{t.quickScenarios}</span>
           {presets.map((preset) => {
@@ -468,19 +476,39 @@ export default function App() {
         </section>
       </div>
 
-      <SnowballAndFireBox
-        yearly={projection.yearly}
-        netNominalValue={summary.netNominalValue}
+      <WithdrawalPhaseBox
+        startingCapital={summary.netNominalValue}
+        accumulationYears={inputs.years}
+        inflationRate={inputs.inflationRate}
         currency={inputs.currency}
         lang={lang}
       />
 
-      <PortfolioMixerBox
-        lang={lang}
-        onApplyReturnRate={(rate) =>
-          setInputs((prev) => ({ ...prev, annualReturnRate: rate }))
-        }
-      />
+      <div id="sec-goals" className="scroll-mt-20">
+        <SnowballAndFireBox
+          yearly={projection.yearly}
+          netNominalValue={summary.netNominalValue}
+          currency={inputs.currency}
+          lang={lang}
+        />
+
+        <ReverseGoalBox
+          inputs={inputs}
+          lang={lang}
+          onApplyMonthlyContribution={(monthlyAmount) =>
+            setInputs((prev) => ({ ...prev, monthlyContribution: monthlyAmount }))
+          }
+        />
+      </div>
+
+      <div id="sec-mixer" className="scroll-mt-20">
+        <PortfolioMixerBox
+          lang={lang}
+          onApplyReturnRate={(rate) =>
+            setInputs((prev) => ({ ...prev, annualReturnRate: rate }))
+          }
+        />
+      </div>
 
       {isAdvanced && (
         <>
@@ -495,16 +523,18 @@ export default function App() {
         </>
       )}
 
-      <NextStepsChecklist lang={lang} />
+      <div id="sec-brokers" className="scroll-mt-20">
+        <NextStepsChecklist lang={lang} />
 
-      <ModelPortfoliosAndFaq
-        onApplyReturnRate={(rate) =>
-          setInputs((prev) => ({ ...prev, annualReturnRate: rate }))
-        }
-      />
+        <ModelPortfoliosAndFaq
+          onApplyReturnRate={(rate) =>
+            setInputs((prev) => ({ ...prev, annualReturnRate: rate }))
+          }
+        />
 
-      <div className="print:hidden">
-        <BrokerCta lang={lang} />
+        <div className="print:hidden">
+          <BrokerCta lang={lang} />
+        </div>
       </div>
 
       <p className="mt-6 text-xs leading-5 text-slate-500">{t.disclaimer}</p>
